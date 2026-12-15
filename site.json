@@ -112,6 +112,13 @@
       "description": ""
     },
     {
+      "slug": "agentic_rag",
+      "title": "Agentic RAG",
+      "file": "zh/part02/agentic_rag.md",
+      "group": "下篇：专题设计与实践",
+      "description": ""
+    },
+    {
       "slug": "project",
       "title": "Project Overview",
       "file": "en/project.md",

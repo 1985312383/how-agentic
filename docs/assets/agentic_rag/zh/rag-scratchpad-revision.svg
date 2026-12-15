@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="670" viewBox="0 0 1600 670" role="img" aria-labelledby="title desc" lang="zh-CN">
+  <title id="title">多轮检索中的结果筛选与工作区依据更新</title>
+  <desc id="desc">前两步检索后，过滤适用人群不符的教职工病假规定，将手册 4.3 缓考规则以及 AI-101 课程代码、旧类别写入工作区；第 3 步查到 2026 秋季补充通知后，保留缓考规则和课程代码不变，将课程类别更新为专业核心课。</desc>
+  <defs>
+    <style>
+      text { font-family: "Noto Sans CJK SC", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", "Source Han Sans SC", sans-serif; }
+      .code { font-family: Consolas, "Cascadia Mono", "JetBrains Mono", "Microsoft YaHei", monospace; }
+    </style>
+    <marker id="arrow-teal" markerWidth="11" markerHeight="11" refX="9" refY="5.5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 L11 5.5 L0 11 Z" fill="#16857A"/>
+    </marker>
+    <marker id="arrow-muted" markerWidth="11" markerHeight="11" refX="9" refY="5.5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 L11 5.5 L0 11 Z" fill="#8FA8A4"/>
+    </marker>
+  </defs>
+
+  <rect width="1600" height="670" fill="#FFFFFF"/>
+
+  <g id="headings">
+    <text x="56" y="60" font-size="28" font-weight="700" fill="#202A35">第 1～2 步 · 过滤无关结果并记录已知依据</text>
+    <text x="864" y="60" font-size="28" font-weight="700" fill="#202A35">第 3 步 · 根据新通知更新已变更记录</text>
+    <path d="M56 90 L1544 90" fill="none" stroke="#E6EBEF" stroke-width="1.6" stroke-linecap="round"/>
+  </g>
+
+  <!-- Left Top: Steps 1-2 Raw Hits -->
+  <g id="left-hits">
+    <rect x="56" y="112" width="680" height="134" rx="7" fill="#FAFBFC" stroke="#D8DFE6" stroke-width="1.7"/>
+    <text x="82" y="146" font-size="22" font-weight="700" fill="#202A35">前两步检出的原始材料</text>
+    <text x="710" y="146" font-size="18" font-weight="400" text-anchor="end" fill="#657180">全部保留在后台轨迹</text>
+    <text x="82" y="178" font-size="19" font-weight="400" fill="#202A35">• 手册 4.3 缓考规定：通识课提前 24h，核心课提前 48h 双签字</text>
+    <text x="82" y="205" font-size="19" font-weight="400" fill="#202A35">• 手册课程表：AI-101｜人工智能导论｜通识选修课｜2 学分</text>
+    <text x="82" y="231" font-size="18" font-weight="400" fill="#8A96A3">• 教职工病假考勤规定：人事处审批（适用对象不符 → 当场过滤）</text>
+  </g>
+
+  <g id="left-down">
+    <path d="M396 248 L396 288" fill="none" stroke="#16857A" stroke-width="2.1" stroke-linecap="round" marker-end="url(#arrow-teal)"/>
+    <text x="414" y="274" font-size="19" font-weight="400" fill="#16857A">筛选有用信息写入工作区</text>
+  </g>
+
+  <!-- Left Bottom: Workspace Snapshot -->
+  <g id="left-workspace">
+    <rect x="56" y="292" width="680" height="346" rx="7" fill="#FFFFFF" stroke="#D8DFE6" stroke-width="1.7"/>
+    <text x="82" y="331" font-size="23" font-weight="700" fill="#202A35">有效证据工作区</text>
+    <text x="710" y="331" font-size="18" font-weight="400" text-anchor="end" fill="#657180">第 2 步结束时</text>
+    <path d="M82 349 L710 349" fill="none" stroke="#E6EBEF" stroke-width="1.5" stroke-linecap="round"/>
+
+    <rect x="82" y="366" width="628" height="76" rx="6" fill="#F5FAF9" stroke="#92BDB7" stroke-width="1.5"/>
+    <text x="104" y="396" font-size="20" font-weight="700" fill="#16857A">缓考分类审批规定</text>
+    <text x="688" y="396" font-size="17" font-weight="400" text-anchor="end" fill="#657180" class="code">academic_handbook#4.3</text>
+    <text x="104" y="427" font-size="19" font-weight="400" fill="#202A35">通识课提前 24h 备案；专业核心课提前 48h 双签字</text>
+
+    <rect x="82" y="456" width="628" height="76" rx="6" fill="#F5FAF9" stroke="#92BDB7" stroke-width="1.5"/>
+    <text x="104" y="486" font-size="20" font-weight="700" fill="#16857A">AI-101 课程基本信息</text>
+    <text x="688" y="486" font-size="17" font-weight="400" text-anchor="end" fill="#657180" class="code">academic_handbook</text>
+    <text x="104" y="517" font-size="19" font-weight="400" fill="#202A35">《人工智能导论》，课程代码 AI-101，2 学分</text>
+
+    <rect x="82" y="546" width="628" height="76" rx="6" fill="#FAFBFC" stroke="#D8DFE6" stroke-width="1.5"/>
+    <text x="104" y="576" font-size="20" font-weight="700" fill="#202A35">AI-101 所属课程类别</text>
+    <text x="688" y="576" font-size="17" font-weight="400" text-anchor="end" fill="#657180">手册原有记录</text>
+    <text x="104" y="607" font-size="19" font-weight="400" fill="#657180">“通识选修课”（待核对本学期补充通知）</text>
+  </g>
+
+  <!-- Right Top: Step 3 Hit -->
+  <g id="right-hits">
+    <rect x="864" y="112" width="680" height="134" rx="7" fill="#F5FAF9" stroke="#92BDB7" stroke-width="1.7"/>
+    <text x="890" y="146" font-size="22" font-weight="700" fill="#16857A">第 3 步精确追查命中</text>
+    <text x="1518" y="146" font-size="18" font-weight="400" text-anchor="end" fill="#16857A" class="code">search_lexical(&quot;AI-101&quot;)</text>
+    <text x="890" y="184" font-size="19" font-weight="400" fill="#202A35">• 《2026 秋季学期补充通知》（2026-09-01 生效）：</text>
+    <text x="890" y="218" font-size="20" font-weight="700" fill="#16857A">  自 2026 秋季起，AI-101 由通识选修课调整为专业核心课</text>
+  </g>
+
+  <g id="right-down">
+    <path d="M1204 248 L1204 288" fill="none" stroke="#16857A" stroke-width="2.1" stroke-linecap="round" marker-end="url(#arrow-teal)"/>
+    <text x="1222" y="274" font-size="19" font-weight="400" fill="#16857A">按明确修订关系更新对应记录</text>
+  </g>
+
+  <!-- Right Bottom: Updated Workspace -->
+  <g id="right-workspace">
+    <rect x="864" y="292" width="680" height="346" rx="7" fill="#FFFFFF" stroke="#92BDB7" stroke-width="1.9"/>
+    <text x="890" y="331" font-size="23" font-weight="700" fill="#202A35">有效证据工作区</text>
+    <text x="1518" y="331" font-size="18" font-weight="700" text-anchor="end" fill="#16857A">更新后送入生成模型的依据</text>
+    <path d="M890 349 L1518 349" fill="none" stroke="#CFDFDC" stroke-width="1.5" stroke-linecap="round"/>
+
+    <rect x="890" y="366" width="628" height="76" rx="6" fill="#F5FAF9" stroke="#92BDB7" stroke-width="1.5"/>
+    <text x="912" y="396" font-size="20" font-weight="700" fill="#16857A">缓考分类审批规定</text>
+    <text x="1496" y="396" font-size="17" font-weight="400" text-anchor="end" fill="#657180" class="code">academic_handbook#4.3</text>
+    <text x="912" y="427" font-size="19" font-weight="400" fill="#202A35">通识课提前 24h 备案；专业核心课提前 48h 双签字</text>
+
+    <rect x="890" y="456" width="628" height="76" rx="6" fill="#F5FAF9" stroke="#92BDB7" stroke-width="1.5"/>
+    <text x="912" y="486" font-size="20" font-weight="700" fill="#16857A">AI-101 课程基本信息</text>
+    <text x="1496" y="486" font-size="17" font-weight="400" text-anchor="end" fill="#657180" class="code">academic_handbook</text>
+    <text x="912" y="517" font-size="19" font-weight="400" fill="#202A35">《人工智能导论》，课程代码 AI-101，2 学分</text>
+
+    <rect x="890" y="546" width="628" height="76" rx="6" fill="#EBF7F5" stroke="#16857A" stroke-width="2"/>
+    <text x="912" y="576" font-size="20" font-weight="700" fill="#16857A">AI-101 所属课程类别</text>
+    <text x="1496" y="576" font-size="17" font-weight="700" text-anchor="end" fill="#16857A" class="code">notice_2026_fall</text>
+    <text x="912" y="607" font-size="19" font-weight="700" fill="#202A35">“专业核心课”（手册旧类别记录已从工作区替换）</text>
+  </g>
+
+  <!-- Cross-Round Connectors -->
+  <g id="cross-arrows">
+    <path d="M712 404 L884 404" fill="none" stroke="#8FA8A4" stroke-width="2" stroke-dasharray="6 5" stroke-linecap="round" marker-end="url(#arrow-muted)"/>
+    <rect x="748" y="370" width="104" height="26" rx="4" fill="#FFFFFF"/>
+    <text x="800" y="389" font-size="17" font-weight="400" text-anchor="middle" fill="#657180">继续保留</text>
+
+    <path d="M712 494 L884 494" fill="none" stroke="#8FA8A4" stroke-width="2" stroke-dasharray="6 5" stroke-linecap="round" marker-end="url(#arrow-muted)"/>
+    <rect x="748" y="460" width="104" height="26" rx="4" fill="#FFFFFF"/>
+    <text x="800" y="479" font-size="17" font-weight="400" text-anchor="middle" fill="#657180">继续保留</text>
+
+    <path d="M712 584 L884 584" fill="none" stroke="#16857A" stroke-width="2.5" stroke-linecap="round" marker-end="url(#arrow-teal)"/>
+    <rect x="748" y="549" width="104" height="26" rx="4" fill="#FFFFFF"/>
+    <text x="800" y="568" font-size="18" font-weight="700" text-anchor="middle" fill="#16857A">更新替换</text>
+  </g>
+</svg>

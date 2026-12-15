@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1020" viewBox="0 0 1800 1020" role="img" aria-labelledby="ui-title ui-desc" lang="zh-CN">
+  <title id="ui-title">知禾 CampusPilot：对话与检索轨迹示例</title>
+  <desc id="ui-desc">左侧为学生的缓考咨询及带出处的回答，右侧为三步检索轨迹：先按口语问题查到手册 4.3 缓考规定并发现需按课程类别分档，再查《人工智能导论》拿到课程代码 AI-101 及“调整以当学期通知为准”的表注，最后用 AI-101 核对秋季补充通知确认已调整为专业核心课。</desc>
+  <defs>
+    <style>
+      text { font-family: "Noto Sans CJK SC", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", "Source Han Sans SC", sans-serif; }
+      .mono { font-family: Consolas, "Cascadia Mono", "JetBrains Mono", "Microsoft YaHei", monospace; }
+    </style>
+  </defs>
+  <rect x="0" y="0" width="1800" height="1020" fill="#FFFFFF"/>
+  <rect x="40" y="40" width="1720" height="940" rx="10" fill="#FFFFFF" stroke="#D8DFE6" stroke-width="1.5"/>
+  <path d="M780 40 L780 980" fill="none" stroke="#D8DFE6" stroke-width="1.3"/>
+  <path d="M40 137 L1760 137" fill="none" stroke="#D8DFE6" stroke-width="1.3"/>
+
+  <!-- Left Column: Chat Area -->
+  <text x="84" y="99" font-size="28" font-weight="700" fill="#202A35">对话区</text>
+  <text x="84" y="190" font-size="21" font-weight="700" fill="#687584">学生</text>
+  <rect x="84" y="214" width="652" height="166" rx="6" fill="#F7F9FB"/>
+  <text x="108" y="256" font-size="24" font-weight="400" fill="#202A35">我这学期选的《人工智能导论》，</text>
+  <text x="108" y="297" font-size="24" font-weight="400" fill="#202A35">期末万一发烧去不了考场，最晚要在</text>
+  <text x="108" y="338" font-size="24" font-weight="400" fill="#202A35">开考前多久交材料、找谁审批？</text>
+
+  <text x="84" y="438" font-size="25" font-weight="700" fill="#202A35">知禾</text>
+  <text x="150" y="438" font-size="23" font-weight="400" fill="#687584">CampusPilot</text>
+  <text x="84" y="488" font-size="24" font-weight="400" fill="#202A35">期末因病无法参加考试，需办理缓考手续。</text>
+
+  <text x="84" y="548" font-size="24" font-weight="400" fill="#202A35">《人工智能导论》（AI-101）自 2026 秋季</text>
+  <text x="84" y="588" font-size="24" font-weight="400" fill="#202A35">学期起已调整为<tspan font-weight="700">专业核心课</tspan>。<tspan font-size="18" fill="#16857A"> [2]</tspan></text>
+
+  <text x="84" y="648" font-size="24" font-weight="400" fill="#202A35">按专业核心课规定，最晚须于<tspan font-weight="700" fill="#16857A">开考前 48 小时</tspan></text>
+  <text x="84" y="688" font-size="24" font-weight="400" fill="#202A35">提交二甲以上医院证明，经任课教师与开课</text>
+  <text x="84" y="728" font-size="24" font-weight="400" fill="#202A35">学院教学副院长审批（突发急诊可于考后</text>
+  <text x="84" y="768" font-size="24" font-weight="400" fill="#202A35">24 小时内凭急诊病历补办）。<tspan font-size="18" fill="#16857A"> [1]</tspan></text>
+
+  <text x="84" y="828" font-size="20" font-weight="400" fill="#687584">引用依据</text>
+  <rect x="84" y="848" width="268" height="44" rx="5" fill="#FFFFFF" stroke="#D8DFE6" stroke-width="1.5"/>
+  <text x="102" y="877" font-size="20" font-weight="400" fill="#202A35">[1] 学业手册 #4.3</text>
+  <rect x="368" y="848" width="320" height="44" rx="5" fill="#FFFFFF" stroke="#D8DFE6" stroke-width="1.5"/>
+  <text x="386" y="877" font-size="20" font-weight="400" fill="#202A35" class="mono">[2] notice_2026_fall</text>
+
+  <!-- Right Column: Retrieval Trace -->
+  <text x="824" y="99" font-size="28" font-weight="700" fill="#202A35">检索轨迹与依据</text>
+  <text x="1716" y="97" font-size="19" font-weight="400" text-anchor="end" fill="#687584">3 次工具调用</text>
+
+  <path d="M842 208 L842 396" fill="none" stroke="#D8DFE6" stroke-width="1.3"/>
+  <path d="M842 424 L842 612" fill="none" stroke="#D8DFE6" stroke-width="1.3"/>
+
+  <!-- Step 1 -->
+  <circle cx="842" cy="194" r="14" fill="#FFFFFF" stroke="#B5C1CC" stroke-width="1.4"/>
+  <text x="842" y="200" font-size="18" font-weight="400" text-anchor="middle" fill="#687584">1</text>
+  <text x="878" y="202" font-size="21" font-weight="400" fill="#202A35" class="mono">search_semantic(&quot;期末考试因生病无法参加 申请与审批&quot;)</text>
+  <text x="878" y="246" font-size="20" font-weight="400" fill="#687584">命中 <tspan fill="#202A35" class="mono">academic_handbook#4.3</tspan><tspan font-size="18" fill="#16857A"> [1]</tspan></text>
+  <text x="878" y="286" font-size="21" font-weight="400" fill="#202A35">缓考按课程类别分档：通识课提前 24h / 核心课提前 48h</text>
+  <text x="878" y="326" font-size="21" font-weight="400" fill="#16857A">下一步目标：查明《人工智能导论》属于哪类课程</text>
+
+  <!-- Step 2 -->
+  <circle cx="842" cy="410" r="14" fill="#FFFFFF" stroke="#B5C1CC" stroke-width="1.4"/>
+  <text x="842" y="416" font-size="18" font-weight="400" text-anchor="middle" fill="#687584">2</text>
+  <text x="878" y="418" font-size="21" font-weight="400" fill="#202A35" class="mono">search_semantic(&quot;人工智能导论 课程代码与课程类别&quot;)</text>
+  <text x="878" y="462" font-size="20" font-weight="400" fill="#687584">命中 <tspan fill="#202A35" class="mono">academic_handbook#课程表</tspan></text>
+  <rect x="1546" y="439" width="170" height="32" rx="4" fill="#F7F9FB"/>
+  <text x="1631" y="461" font-size="17" font-weight="400" text-anchor="middle" fill="#687584">旧类别随后被替换</text>
+  <text x="878" y="502" font-size="20.5" font-weight="400" fill="#687584">取得代码 <tspan fill="#202A35" class="mono">AI-101</tspan>（原记通识选修课；表注提示调整以当学期通知为准）</text>
+  <text x="878" y="542" font-size="21" font-weight="400" fill="#16857A">下一步目标：顺着表注用 AI-101 核对当学期补充通知</text>
+
+  <!-- Step 3 -->
+  <circle cx="842" cy="626" r="14" fill="#FFFFFF" stroke="#B5C1CC" stroke-width="1.4"/>
+  <text x="842" y="632" font-size="18" font-weight="400" text-anchor="middle" fill="#687584">3</text>
+  <text x="878" y="634" font-size="21" font-weight="400" fill="#202A35" class="mono">search_lexical(&quot;AI-101&quot;, source_type=&quot;term_notice&quot;)</text>
+  <text x="878" y="678" font-size="20" font-weight="400" fill="#687584">命中 <tspan fill="#202A35" class="mono">notice_2026_fall</tspan><tspan font-size="18" fill="#16857A"> [2]</tspan></text>
+  <text x="878" y="718" font-size="21" font-weight="400" fill="#202A35">2026 秋季起 AI-101 调整为专业核心课（更新工作区类别）</text>
+  <text x="878" y="758" font-size="21" font-weight="400" fill="#687584">已凑齐现行类别与对应缓考条款，结束检索</text>
+
+  <!-- Bottom Evidence Summary -->
+  <rect x="824" y="808" width="892" height="132" rx="6" fill="#F5FAF9" stroke="#A7CFC9" stroke-width="1.5"/>
+  <text x="850" y="842" font-size="20" font-weight="400" fill="#687584">本次送入生成模型的有效依据</text>
+  <text x="850" y="883" font-size="29" font-weight="700" fill="#16857A">2</text>
+  <text x="874" y="883" font-size="23" font-weight="400" fill="#202A35"> 条核心依据</text>
+  <path d="M1046 860 L1046 889" fill="none" stroke="#C4D8D4" stroke-width="1.3"/>
+  <text x="1072" y="883" font-size="20" font-weight="400" fill="#687584">过滤无关结果 1 条 · 替换旧课程分类 1 条</text>
+  <text x="850" y="919" font-size="18" font-weight="400" fill="#687584" class="mono">academic_handbook#4.3 · notice_2026_fall</text>
+</svg>

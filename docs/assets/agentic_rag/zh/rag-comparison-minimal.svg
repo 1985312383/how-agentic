@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1050" viewBox="0 0 1600 1050" role="img" aria-labelledby="diagram-title diagram-description" lang="zh-CN">
+  <title id="diagram-title">Pipeline RAG 与 Agentic RAG 流程对比</title>
+  <desc id="diagram-description">开环流水线固定执行一次检索；闭环智能体按需判断检索、选择工具与组织查询词、筛选并更新工作区依据，存在缺口且未超限制时继续追查，依据齐备或达到停止条件时生成带出处的回答。</desc>
+  <defs>
+    <style>
+      text { font-family: "Noto Sans CJK SC", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", "Source Han Sans SC", sans-serif; }
+    </style>
+  </defs>
+  <rect width="1600" height="1050" fill="#FFFFFF"/>
+
+  <!-- Pipeline RAG -->
+  <rect x="64" y="100" width="202" height="64" rx="6" fill="#FAFBFC" stroke="#D8DFE6" stroke-width="1.5"/>
+  <path d="M266 132 L318 132" fill="none" stroke="#A2ADB8" stroke-width="1.7" stroke-linecap="round"/>
+  <path d="M318 132 L310 135.8 L310 128.2 Z" fill="#A2ADB8"/>
+  <rect x="318" y="100" width="202" height="64" rx="6" fill="#FFFFFF" stroke="#D8DFE6" stroke-width="1.5"/>
+  <path d="M520 132 L572 132" fill="none" stroke="#A2ADB8" stroke-width="1.7" stroke-linecap="round"/>
+  <path d="M572 132 L564 135.8 L564 128.2 Z" fill="#A2ADB8"/>
+  <rect x="572" y="100" width="202" height="64" rx="6" fill="#FFFFFF" stroke="#D8DFE6" stroke-width="1.5"/>
+  <path d="M774 132 L826 132" fill="none" stroke="#A2ADB8" stroke-width="1.7" stroke-linecap="round"/>
+  <path d="M826 132 L818 135.8 L818 128.2 Z" fill="#A2ADB8"/>
+  <rect x="826" y="100" width="202" height="64" rx="6" fill="#FFFFFF" stroke="#D8DFE6" stroke-width="1.5"/>
+  <path d="M1028 132 L1080 132" fill="none" stroke="#A2ADB8" stroke-width="1.7" stroke-linecap="round"/>
+  <path d="M1080 132 L1072 135.8 L1072 128.2 Z" fill="#A2ADB8"/>
+  <rect x="1080" y="100" width="202" height="64" rx="6" fill="#FFFFFF" stroke="#D8DFE6" stroke-width="1.5"/>
+  <path d="M1282 132 L1334 132" fill="none" stroke="#A2ADB8" stroke-width="1.7" stroke-linecap="round"/>
+  <path d="M1334 132 L1326 135.8 L1326 128.2 Z" fill="#A2ADB8"/>
+  <rect x="1334" y="100" width="202" height="64" rx="6" fill="#FAFBFC" stroke="#D8DFE6" stroke-width="1.5"/>
+
+  <path d="M64 251 L1536 251" fill="none" stroke="#E6EBEF" stroke-width="1" stroke-linecap="round"/>
+
+  <!-- Agentic RAG -->
+  <rect x="64" y="340" width="202" height="62" rx="6" fill="#FAFBFC" stroke="#D8DFE6" stroke-width="1.5"/>
+  <rect x="318" y="340" width="500" height="62" rx="6" fill="#FAFBFC" stroke="#D8DFE6" stroke-width="1.5"/>
+  <path d="M266 371 L318 371" fill="none" stroke="#A2ADB8" stroke-width="1.7" stroke-linecap="round"/>
+  <path d="M318 371 L310 374.8 L310 367.2 Z" fill="#A2ADB8"/>
+  <rect x="1134" y="340" width="402" height="62" rx="6" fill="#FAFBFC" stroke="#D8DFE6" stroke-width="1.5"/>
+  <path d="M818 371 L1134 371" fill="none" stroke="#A2ADB8" stroke-width="1.7" stroke-linecap="round"/>
+  <path d="M1134 371 L1126 374.8 L1126 367.2 Z" fill="#A2ADB8"/>
+  <path d="M568 402 L568 474" fill="none" stroke="#A2ADB8" stroke-width="1.7" stroke-linecap="round"/>
+  <path d="M568 474 L564.2 466 L571.8 466 Z" fill="#A2ADB8"/>
+
+  <rect x="318" y="474" width="500" height="104" rx="6" fill="#FFFFFF" stroke="#D8DFE6" stroke-width="1.5"/>
+  <rect x="1036" y="474" width="500" height="104" rx="6" fill="#FFFFFF" stroke="#D8DFE6" stroke-width="1.5"/>
+  <path d="M818 526 L1036 526" fill="none" stroke="#A2ADB8" stroke-width="1.7" stroke-linecap="round"/>
+  <path d="M1036 526 L1028 529.8 L1028 522.2 Z" fill="#A2ADB8"/>
+
+  <rect x="1036" y="704" width="500" height="84" rx="6" fill="#FFFFFF" stroke="#D8DFE6" stroke-width="1.5"/>
+  <path d="M1286 578 L1286 704" fill="none" stroke="#A2ADB8" stroke-width="1.7" stroke-linecap="round"/>
+  <path d="M1286 704 L1282.2 696 L1289.8 696 Z" fill="#A2ADB8"/>
+
+  <rect x="318" y="704" width="500" height="84" rx="6" fill="#F5FAF9" stroke="#92BDB7" stroke-width="1.5"/>
+  <path d="M1036 746 L818 746" fill="none" stroke="#A2ADB8" stroke-width="1.7" stroke-linecap="round"/>
+  <path d="M818 746 L826 742.2 L826 749.8 Z" fill="#A2ADB8"/>
+
+  <path d="M568 704 L568 578" fill="none" stroke="#16857A" stroke-width="2.1" stroke-linecap="round"/>
+  <path d="M568 578 L571.8 586 L564.2 586 Z" fill="#16857A"/>
+
+  <path d="M568 788 L568 924" fill="none" stroke="#A2ADB8" stroke-width="1.7" stroke-linecap="round"/>
+  <path d="M568 924 L564.2 916 L571.8 916 Z" fill="#A2ADB8"/>
+  <rect x="318" y="924" width="1218" height="90" rx="6" fill="#FFFFFF" stroke="#92BDB7" stroke-width="1.5"/>
+
+  <!-- Labels -->
+  <text x="64" y="65" font-size="28" font-weight="700" fill="#202A35">Pipeline RAG</text>
+  <text x="278" y="65" font-size="23" font-weight="400" fill="#657180">开环流水线</text>
+  <text x="165" y="141" font-size="24" font-weight="400" text-anchor="middle" fill="#202A35">用户提问</text>
+  <text x="419" y="141" font-size="24" font-weight="400" text-anchor="middle" fill="#202A35">查询改写</text>
+  <text x="673" y="141" font-size="24" font-weight="400" text-anchor="middle" fill="#202A35">混合检索</text>
+  <text x="927" y="141" font-size="24" font-weight="400" text-anchor="middle" fill="#202A35">候选重排</text>
+  <text x="1181" y="141" font-size="24" font-weight="400" text-anchor="middle" fill="#202A35">拼接上下文</text>
+  <text x="1435" y="141" font-size="24" font-weight="400" text-anchor="middle" fill="#202A35">生成回答</text>
+  <text x="64" y="211" font-size="21" font-weight="400" fill="#657180">固定检索 1 次，无法根据首轮查到的缓考分档规则继续追查课程代码与新学期通知</text>
+
+  <text x="64" y="303" font-size="28" font-weight="700" fill="#202A35">Agentic RAG</text>
+  <text x="278" y="303" font-size="23" font-weight="400" fill="#657180">闭环智能体检索</text>
+  <text x="165" y="380" font-size="24" font-weight="400" text-anchor="middle" fill="#202A35">用户提问</text>
+  <text x="568" y="380" font-size="24" font-weight="400" text-anchor="middle" fill="#202A35">问题分流与路径选择</text>
+  <text x="1335" y="380" font-size="24" font-weight="400" text-anchor="middle" fill="#202A35">直接作答</text>
+  <text x="976" y="352" font-size="20" font-weight="400" text-anchor="middle" fill="#657180">无需外部资料</text>
+  <text x="598" y="446" font-size="20" font-weight="400" fill="#657180">需要查阅资料</text>
+
+  <text x="568" y="515" font-size="24" font-weight="400" text-anchor="middle" fill="#202A35">选择检索方式并组织查询词</text>
+  <text x="568" y="550" font-size="20" font-weight="400" text-anchor="middle" fill="#657180">关键词 / 语义 / 目录与章节 / 外部百科</text>
+  <text x="1286" y="515" font-size="24" font-weight="400" text-anchor="middle" fill="#202A35">执行检索并核对原文</text>
+  <text x="1286" y="550" font-size="20" font-weight="400" text-anchor="middle" fill="#657180">文档生效状态 / 父章节适用条件</text>
+
+  <text x="1286" y="740" font-size="24" font-weight="400" text-anchor="middle" fill="#202A35">筛选结果与更新工作区</text>
+  <text x="1286" y="771" font-size="20" font-weight="400" text-anchor="middle" fill="#657180">过滤无关片段 · 替换已变更旧记录</text>
+
+  <text x="568" y="755" font-size="24" font-weight="400" text-anchor="middle" fill="#202A35">判断证据缺口与运行限制</text>
+  <text x="537" y="631" font-size="20" font-weight="400" text-anchor="end" fill="#16857A">仍有可查缺口且未超预算</text>
+  <text x="537" y="663" font-size="19" font-weight="400" text-anchor="end" fill="#657180">根据新线索改写查询或切换工具</text>
+  <text x="598" y="856" font-size="21" font-weight="400" fill="#657180">依据已齐全，或触发重复查询 / 连续无新增 / 预算上限</text>
+
+  <text x="927" y="963" font-size="25" font-weight="700" text-anchor="middle" fill="#202A35">基于工作区有效依据生成回答并注明出处</text>
+  <text x="927" y="994" font-size="20" font-weight="400" text-anchor="middle" fill="#657180">资料未覆盖的部分如实说明，不靠常识猜测填补</text>
+</svg>

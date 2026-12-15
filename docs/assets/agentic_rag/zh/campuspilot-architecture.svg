@@ -1,0 +1,168 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1092" viewBox="0 0 1440 1092" role="img" aria-labelledby="title desc" lang="zh-CN">
+  <title id="title">知禾 · Agentic RAG 系统架构</title>
+  <desc id="desc">文档经结构化解析与父子分段后，建立关键词索引、向量索引和章节目录树，与外部百科分别支持四种检索工具。用户向 ReAct Agent 提问。智能体选择行动、调用工具、观察结果、更新证据，判断是否继续检索或生成带引用的回答。外部限制约束运行，检索轨迹单独记录。</desc>
+  <defs>
+    <style>
+      text { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", "Source Han Sans SC", sans-serif; text-anchor: middle; fill: #162e46; font-size: 24px; font-weight: 500 }
+      .heading { font-size: 27px; font-weight: 700 }
+      .kb { fill: #086859 }
+      .tool { fill: #19569d }
+      .react { fill: #514396 }
+      .label { font-size: 20px; fill: #514396; font-weight: 600 }
+      .note { font-size: 19px; fill: #44687b }
+      .frame { stroke-width: 2 }
+      .source-card { fill: #fff; stroke: #82c1b4; stroke-width: 1.8 }
+      .tool-card { fill: #fff; stroke: #8db5e5; stroke-width: 1.8 }
+      .action-card { fill: #fff; stroke: #a89edc; stroke-width: 1.9 }
+      .icon { stroke-width: 1.9; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round }
+      .line { fill: none; stroke-linecap: round; stroke-width: 2.7 }
+      .source-link { stroke: #328d7b; marker-end: url(#arrow-teal) }
+      .tool-link { stroke: #336eb5; marker-end: url(#arrow-blue) }
+      .control-link { stroke: #6756b0; marker-end: url(#arrow-violet) }
+      .aux-link { stroke: #637890; stroke-dasharray: 7 7; marker-end: url(#arrow-slate) }
+    </style>
+    <marker id="arrow-teal" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 12 6 0 12Z" fill="#328d7b"/></marker>
+    <marker id="arrow-blue" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 12 6 0 12Z" fill="#336eb5"/></marker>
+    <marker id="arrow-violet" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 12 6 0 12Z" fill="#6756b0"/></marker>
+    <marker id="arrow-slate" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 12 6 0 12Z" fill="#637890"/></marker>
+    <g id="globe" class="icon">
+      <circle cx="0" cy="0" r="13"/><ellipse cx="0" cy="0" rx="5.6" ry="13"/>
+      <path d="M-13 0H13M-11-7Q0-4 11-7M-11 7Q0 4 11 7"/>
+    </g>
+    <g id="book" class="icon">
+      <path d="M0 11Q-6 7-14 9V-11Q-6-13 0-9Q6-13 14-11V9Q6 7 0 11V-9"/>
+    </g>
+    <g id="key" class="icon">
+      <circle cx="-3.5" cy="-3.5" r="9.5"/><path d="M4 4 13 13M-8-4H1M-8 0H-3"/>
+    </g>
+    <g id="vector" class="icon">
+      <path d="M-9-6-1 6 9-5M-6-9 6-8"/><circle cx="-10" cy="-9" r="3.4"/><circle cx="10" cy="-8" r="3.4"/><circle cx="0" cy="10" r="3.4"/>
+    </g>
+  </defs>
+  <rect width="1440" height="1092" fill="#fff"/>
+
+  <!-- Three separate functional groups and the independent encyclopedia source. -->
+  <g id="knowledge-base">
+    <rect class="frame" x="32" y="28" width="1032" height="242" rx="23" fill="#eff9f6" stroke="#96cdbf"/>
+    <g class="icon" color="#086859" transform="translate(76 90) scale(1.15)">
+      <ellipse cy="-9" rx="12" ry="4.6"/><path d="M-12-9V9A12 4.6 0 0 0 12 9V-9M-12 0A12 4.6 0 0 0 12 0"/>
+    </g>
+    <text x="174" y="99" class="heading kb">知识库构建</text>
+    <rect class="source-card" x="276" y="55" width="286" height="70" rx="13"/>
+    <text x="419" y="98">文档上传、更新与停用</text>
+    <rect class="source-card" x="628" y="55" width="400" height="70" rx="13"/>
+    <text x="828" y="98">结构化解析与父子分段</text>
+    <g class="line">
+      <path class="source-link" d="M563 90H623"/>
+      <path stroke="#328d7b" d="M828 126V156M204 156H892"/>
+      <path class="source-link" d="M204 156V181"/>
+      <path class="source-link" d="M548 156V181"/>
+      <path class="source-link" d="M892 156V181"/>
+    </g>
+    <rect class="source-card" x="60" y="186" width="288" height="61" rx="12"/>
+    <rect class="source-card" x="404" y="186" width="288" height="61" rx="12"/>
+    <rect class="source-card" x="748" y="186" width="288" height="61" rx="12"/>
+    <text x="204" y="225">关键词索引</text>
+    <text x="548" y="225">向量索引</text>
+    <text x="892" y="225">章节目录树</text>
+  </g>
+  <g id="external-source">
+    <rect class="frame" x="1088" y="28" width="320" height="242" rx="23" fill="#f5f8fb" stroke="#afc6d4"/>
+    <circle cx="1248" cy="105" r="46" fill="#e3edf4"/>
+    <use href="#globe" transform="translate(1248 105) scale(2.06)" color="#426884"/>
+    <text x="1248" y="191" class="heading">外部百科知识源</text>
+    <text x="1248" y="229" class="note">本地快照或在线百科</text>
+  </g>
+
+  <g id="retrieval-tools">
+    <rect class="frame" x="32" y="324" width="1376" height="138" rx="23" fill="#eff6ff" stroke="#a0c3e9"/>
+    <g class="icon" color="#19569d" transform="translate(71 355) scale(.94)">
+      <rect x="-14" y="-10" width="28" height="22" rx="3"/>
+      <path d="M-6-10V-14H6V-10M-14-1H14M-3-2V3H3V-2" />
+    </g>
+    <text x="142" y="364" class="heading tool" style="font-size:24px">检索工具</text>
+    <g class="line">
+      <path class="source-link" d="M204 248V380"/>
+      <path class="source-link" d="M548 248V380"/>
+      <path class="source-link" d="M892 248V380"/>
+      <path class="source-link" d="M1248 271V380"/>
+    </g>
+    <rect class="tool-card" x="60" y="385" width="288" height="59" rx="12"/>
+    <rect class="tool-card" x="404" y="385" width="288" height="59" rx="12"/>
+    <rect class="tool-card" x="748" y="385" width="288" height="59" rx="12"/>
+    <rect class="tool-card" x="1104" y="385" width="288" height="59" rx="12"/>
+    <g color="#2263a9">
+      <use href="#key" transform="translate(132 415)"/>
+      <use href="#vector" transform="translate(486 415)"/>
+      <use href="#book" transform="translate(830 415)"/>
+      <use href="#globe" transform="translate(1184 415)"/>
+    </g>
+    <text x="226" y="423">关键词检索</text>
+    <text x="570" y="423">语义检索</text>
+    <text x="914" y="423">章节阅读</text>
+    <text x="1270" y="423">Wiki 检索</text>
+  </g>
+
+  <g id="runtime-limits">
+    <rect x="526" y="499" width="388" height="66" rx="13" class="frame" fill="#f7f9fb" stroke="#9eb0c2"/>
+    <g class="icon" color="#4b647e" transform="translate(568 532)">
+      <path d="M0-14 12-9V-1Q12 9 0 14Q-12 9-12-1V-9Z M-5 0-1 4 6-4"/>
+    </g>
+    <text x="742" y="540">步数、预算与重复检索限制</text>
+    <path class="line aux-link" d="M720 566V605"/>
+  </g>
+  <g id="react-agent">
+    <rect class="frame" x="260" y="610" width="920" height="342" rx="23" fill="#f5f3fd" stroke="#b8ade9"/>
+    <text class="heading react" x="720" y="667">ReAct Agent</text>
+    <g class="line">
+      <path class="tool-link" d="M420 646V467"/>
+      <path class="tool-link" d="M1020 463V642"/>
+    </g>
+    <text class="tool" x="371" y="541">请求</text>
+    <text class="tool" x="1069" y="541">返回</text>
+    <rect class="action-card" x="288" y="647" width="264" height="80" rx="13"/>
+    <text x="420" y="695">调用工具</text>
+    <rect class="action-card" x="888" y="647" width="264" height="80" rx="13"/>
+    <text x="1020" y="695">观察检索结果</text>
+    <rect class="action-card" x="288" y="810" width="264" height="80" rx="13"/>
+    <text x="420" y="858">理解问题与选择行动</text>
+    <rect class="action-card" x="888" y="810" width="264" height="80" rx="13"/>
+    <text x="1020" y="858">更新证据与判断缺口</text>
+    <path d="M720 774 824 850 720 926 616 850Z" stroke="#7e6ec6" stroke-width="2" fill="#e8e3fc" stroke-linejoin="round"/>
+    <text class="react" x="720" y="842" style="font-weight:700">是否继续</text>
+    <text class="react" x="720" y="874" style="font-weight:700">检索？</text>
+    <g class="line control-link">
+      <path d="M420 809V732"/>
+      <path d="M553 687H883"/>
+      <path d="M1020 728V805"/>
+      <path d="M887 850H829"/>
+      <path d="M615 850H557"/>
+      <path d="M720 928V993"/>
+    </g>
+    <text x="585" y="834" class="label">继续</text>
+    <text x="760" y="981" class="label">结束</text>
+  </g>
+
+  <g id="question">
+    <rect class="frame" x="32" y="719" width="176" height="171" rx="18" fill="#eff6ff" stroke="#a0c3e9"/>
+    <g class="icon" color="#2563a5" transform="translate(120 779) scale(1.58)">
+      <path d="M-11-12H11Q16-12 16-7V5Q16 10 11 10H-2L-10 16V10H-11Q-16 10-16 5V-7Q-16-12-11-12Z"/>
+      <path d="M-8-4H8M-8 2H3"/>
+    </g>
+    <text x="120" y="858" class="tool" style="font-weight:700">用户提问</text>
+    <path class="line tool-link" d="M209 850H255"/>
+  </g>
+  <g id="trace-log">
+    <rect class="frame" x="1232" y="719" width="176" height="171" rx="18" fill="#f7f9fb" stroke="#9eb0c2"/>
+    <g class="icon" color="#4b647e" transform="translate(1320 779) scale(1.6)">
+      <rect x="-12" y="-15" width="24" height="30" rx="3"/>
+      <path d="M-6-7H-5M0-7H6M-6 0H-5M0 0H6M-6 7H-5M0 7H6"/>
+    </g>
+    <text x="1320" y="858">检索轨迹记录</text>
+    <path class="line aux-link" d="M1181 850H1227"/>
+  </g>
+  <g id="answer">
+    <rect x="550" y="998" width="340" height="70" rx="15" fill="#514396"/>
+    <text class="heading" x="720" y="1042" style="fill:#fff">生成回答与引用</text>
+  </g>
+</svg>
