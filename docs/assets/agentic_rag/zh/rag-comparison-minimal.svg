@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1050" viewBox="0 0 1600 1050" role="img" aria-labelledby="diagram-title diagram-description" lang="zh-CN">
-  <title id="diagram-title">Pipeline RAG 与 Agentic RAG 流程对比</title>
-  <desc id="diagram-description">开环流水线固定执行一次检索；闭环智能体按需判断检索、选择工具与组织查询词、筛选并更新工作区依据，存在缺口且未超限制时继续追查，依据齐备或达到停止条件时生成带出处的回答。</desc>
+  <title id="diagram-title">单次检索基线与受控多步 Agentic RAG 流程对比</title>
+  <desc id="diagram-description">单次检索基线仅在生成前执行一次检索；受控多步智能体按需判断检索、选择工具与组织查询词、筛选并更新工作区依据，存在缺口且未超限制时继续追查，依据齐备或达到停止条件时生成带出处的回答。</desc>
   <defs>
     <style>
       text { font-family: "Noto Sans CJK SC", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", "Source Han Sans SC", sans-serif; }
@@ -60,18 +60,18 @@
   <rect x="318" y="924" width="1218" height="90" rx="6" fill="#FFFFFF" stroke="#92BDB7" stroke-width="1.5"/>
 
   <!-- Labels -->
-  <text x="64" y="65" font-size="28" font-weight="700" fill="#202A35">Pipeline RAG</text>
-  <text x="278" y="65" font-size="23" font-weight="400" fill="#657180">开环流水线</text>
+  <text x="64" y="65" font-size="28" font-weight="700" fill="#202A35">Single-pass RAG</text>
+  <text x="318" y="65" font-size="23" font-weight="400" fill="#657180">单次检索基线</text>
   <text x="165" y="141" font-size="24" font-weight="400" text-anchor="middle" fill="#202A35">用户提问</text>
   <text x="419" y="141" font-size="24" font-weight="400" text-anchor="middle" fill="#202A35">查询改写</text>
   <text x="673" y="141" font-size="24" font-weight="400" text-anchor="middle" fill="#202A35">混合检索</text>
   <text x="927" y="141" font-size="24" font-weight="400" text-anchor="middle" fill="#202A35">候选重排</text>
   <text x="1181" y="141" font-size="24" font-weight="400" text-anchor="middle" fill="#202A35">拼接上下文</text>
   <text x="1435" y="141" font-size="24" font-weight="400" text-anchor="middle" fill="#202A35">生成回答</text>
-  <text x="64" y="211" font-size="21" font-weight="400" fill="#657180">固定检索 1 次，无法根据首轮查到的缓考分档规则继续追查课程代码与新学期通知</text>
+  <text x="64" y="211" font-size="21" font-weight="400" fill="#657180">仅在生成前执行一次检索；当调整通知仅按课程代码 AI-101 登记时，缺少桥接代码难以一步召回</text>
 
   <text x="64" y="303" font-size="28" font-weight="700" fill="#202A35">Agentic RAG</text>
-  <text x="278" y="303" font-size="23" font-weight="400" fill="#657180">闭环智能体检索</text>
+  <text x="278" y="303" font-size="23" font-weight="400" fill="#657180">受控多步智能体检索</text>
   <text x="165" y="380" font-size="24" font-weight="400" text-anchor="middle" fill="#202A35">用户提问</text>
   <text x="568" y="380" font-size="24" font-weight="400" text-anchor="middle" fill="#202A35">问题分流与路径选择</text>
   <text x="1335" y="380" font-size="24" font-weight="400" text-anchor="middle" fill="#202A35">直接作答</text>
