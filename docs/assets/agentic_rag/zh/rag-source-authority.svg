@@ -1,90 +1,65 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="560" viewBox="0 0 1600 560" role="img" aria-labelledby="title desc" lang="zh-CN">
-  <title id="title">多类知识来源的职责边界与跨文档核对</title>
-  <desc id="desc">外部百科负责解释通用概念与算法背景，校内常设手册提供本校现行基础标准，学期补充通知在明确说明修订范围时更新对应条款。范围互补时各司其职，明确修订时以新规为准，两份现行校内规定不一致时并列保留出处。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1536" height="660" viewBox="0 0 1536 660" role="img" aria-labelledby="title desc" lang="zh-CN">
+  <title id="title">多类知识来源的职责边界与跨文档核对情形</title>
+  <desc id="desc">左侧列出学期补充通知、校内常设手册与外部通用百科三类知识源的职责边界；右侧区分范围互补或明确修订、两份现行校内规定实质冲突两类核对处理情形。</desc>
   <defs>
     <style>
-      text { font-family: "Noto Sans CJK SC", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", "Source Han Sans SC", sans-serif; }
-      .code { font-family: Consolas, "Cascadia Mono", "JetBrains Mono", "Microsoft YaHei", monospace; }
+      text { font-family: "Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif; fill: #182A41; }
+      .en { font-family: "Times New Roman", "Noto Serif", Georgia, serif; }
+      .mono { font-family: Consolas, "JetBrains Mono", "Cascadia Mono", monospace; }
     </style>
-    <marker id="arrow-teal" markerWidth="11" markerHeight="11" refX="9" refY="5.5" orient="auto" markerUnits="userSpaceOnUse">
-      <path d="M0 0 L11 5.5 L0 11 Z" fill="#16857A"/>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#42784D"/>
     </marker>
-    <marker id="arrow-gray" markerWidth="11" markerHeight="11" refX="9" refY="5.5" orient="auto" markerUnits="userSpaceOnUse">
-      <path d="M0 0 L11 5.5 L0 11 Z" fill="#A2ADB8"/>
-    </marker>
-    <marker id="arrow-amber" markerWidth="11" markerHeight="11" refX="9" refY="5.5" orient="auto" markerUnits="userSpaceOnUse">
-      <path d="M0 0 L11 5.5 L0 11 Z" fill="#B76E3C"/>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#725692"/>
     </marker>
   </defs>
+  <rect width="1536" height="660" fill="#FFFFFF"/>
 
-  <rect width="1600" height="560" fill="#FFFFFF"/>
+  <!-- Left Container: 3 Knowledge Sources -->
+  <rect x="48" y="40" width="664" height="580" rx="18" fill="none" stroke="#316799" stroke-width="2.2" stroke-dasharray="9 7"/>
+  <text x="80" y="88" font-size="27" font-weight="600" fill="#316799">三类知识源的职责边界</text>
+  <text x="80" y="116" font-size="18" fill="#566473" class="en">Knowledge Source Responsibilities</text>
 
-  <g id="headings">
-    <text x="56" y="64" font-size="30" font-weight="700" fill="#202A35">三类知识源的职责</text>
-    <text x="322" y="64" font-size="21" font-weight="400" fill="#657180">看清每份资料能支撑回答的哪一部分</text>
-    <text x="844" y="64" font-size="30" font-weight="700" fill="#202A35">跨文档核对情形</text>
-    <text x="1084" y="64" font-size="21" font-weight="400" fill="#657180">按适用范围、修订关系与状态处理</text>
-    <path d="M56 96 L1544 96" fill="none" stroke="#E6EBEF" stroke-width="1.6" stroke-linecap="round"/>
-  </g>
+  <!-- Source 1: Term Notice -->
+  <rect x="80" y="146" width="600" height="126" rx="14" fill="#FFF3D4" stroke="#987022" stroke-width="2.2"/>
+  <text x="108" y="190" font-size="24" font-weight="600" fill="#182A41">现行学期补充通知</text>
+  <text x="652" y="188" font-size="18" text-anchor="end" fill="#987022" class="mono">term_notice</text>
+  <text x="108" y="236" font-size="19.5" fill="#987022">在指明的调整范围内局部修订条款，或整份接替旧通知</text>
 
-  <!-- Left Column: 3 Knowledge Sources -->
-  <g id="source-1">
-    <rect x="56" y="126" width="700" height="110" rx="7" fill="#F5FAF9" stroke="#92BDB7" stroke-width="1.8"/>
-    <rect x="80" y="148" width="104" height="34" rx="5" fill="#16857A"/>
-    <text x="132" y="172" font-size="19" font-weight="700" text-anchor="middle" fill="#FFFFFF">动态修订</text>
-    <text x="202" y="173" font-size="26" font-weight="700" fill="#202A35">现行学期补充通知</text>
-    <text x="730" y="172" font-size="21" font-weight="400" text-anchor="end" fill="#16857A" class="code">term_notice</text>
-    <text x="80" y="213" font-size="21" font-weight="400" fill="#657180">在通知指明的调整范围内，更新或替代对应的早期条款</text>
-  </g>
+  <!-- Source 2: Handbook -->
+  <rect x="80" y="300" width="600" height="126" rx="14" fill="#EAF4E8" stroke="#42784D" stroke-width="2.2"/>
+  <text x="108" y="344" font-size="24" font-weight="600" fill="#182A41">校内现行常设手册</text>
+  <text x="652" y="342" font-size="18" text-anchor="end" fill="#42784D" class="mono">handbook</text>
+  <text x="108" y="390" font-size="19.5" fill="#42784D">提供本校基础制度与分值标准（如五分制下 85 分记 3.7）</text>
 
-  <g id="step-1-2">
-    <path d="M406 238 L406 268" fill="none" stroke="#16857A" stroke-width="2" stroke-linecap="round" marker-end="url(#arrow-teal)"/>
-    <text x="424" y="260" font-size="19" font-weight="400" fill="#16857A">未涉及修订的事项仍以常设手册为准</text>
-  </g>
+  <!-- Source 3: External Wiki -->
+  <rect x="80" y="454" width="600" height="126" rx="14" fill="#EAF2FB" stroke="#316799" stroke-width="2.2"/>
+  <text x="108" y="498" font-size="24" font-weight="600" fill="#182A41">外部通用百科快照</text>
+  <text x="652" y="496" font-size="18" text-anchor="end" fill="#316799" class="mono">external_wiki</text>
+  <text x="108" y="544" font-size="19.5" fill="#316799">仅解释通用概念与公式，不能替代或填补本校具体规定</text>
 
-  <g id="source-2">
-    <rect x="56" y="274" width="700" height="110" rx="7" fill="#FFFFFF" stroke="#D8DFE6" stroke-width="1.7"/>
-    <rect x="80" y="296" width="104" height="34" rx="5" fill="#EEF2F6" stroke="#CBD5E1" stroke-width="1.2"/>
-    <text x="132" y="320" font-size="19" font-weight="700" text-anchor="middle" fill="#202A35">本校标准</text>
-    <text x="202" y="321" font-size="26" font-weight="700" fill="#202A35">校内现行常设手册</text>
-    <text x="730" y="320" font-size="21" font-weight="400" text-anchor="end" fill="#657180" class="code">handbook</text>
-    <text x="80" y="361" font-size="21" font-weight="400" fill="#657180">提供本校现行基础制度与标准（如五分制下 85 分折算 3.7）</text>
-  </g>
+  <!-- Right Container: Resolution Outcomes -->
+  <rect x="824" y="40" width="664" height="580" rx="18" fill="none" stroke="#725692" stroke-width="2.2" stroke-dasharray="9 7"/>
+  <text x="856" y="88" font-size="27" font-weight="600" fill="#725692">跨文档核对与采用规则</text>
+  <text x="856" y="116" font-size="18" fill="#566473" class="en">Cross-Document Verification</text>
 
-  <g id="step-2-3">
-    <path d="M406 386 L406 416" fill="none" stroke="#A2ADB8" stroke-width="2" stroke-linecap="round" marker-end="url(#arrow-gray)"/>
-    <text x="424" y="408" font-size="19" font-weight="400" fill="#657180">本校具体标准不能用外部惯例替代</text>
-  </g>
+  <!-- Outcome A -->
+  <rect x="856" y="156" width="600" height="186" rx="16" fill="#EAF4E8" stroke="#42784D" stroke-width="2.2"/>
+  <text x="886" y="202" font-size="24" font-weight="600" fill="#182A41">情形一 · 范围互补或明确修订</text>
+  <text x="886" y="230" font-size="17" fill="#566473" class="en">Complementary Scope or Explicit Amendment</text>
+  <text x="886" y="274" font-size="19.5" fill="#182A41">百科解释加权公式，本校折算严格采用手册 3.7 标准</text>
+  <text x="886" y="312" font-size="19.5" fill="#42784D">秋季通知指明修改 AI-101 类别，按新通知替换旧类别</text>
 
-  <g id="source-3">
-    <rect x="56" y="422" width="700" height="106" rx="7" fill="#FAFBFC" stroke="#D8DFE6" stroke-width="1.7" stroke-dasharray="7 5"/>
-    <rect x="80" y="443" width="104" height="34" rx="5" fill="#EAEEF3"/>
-    <text x="132" y="467" font-size="19" font-weight="700" text-anchor="middle" fill="#657180">概念背景</text>
-    <text x="202" y="468" font-size="26" font-weight="700" fill="#202A35">外部通用百科知识源</text>
-    <text x="730" y="467" font-size="21" font-weight="400" text-anchor="end" fill="#657180" class="code">external_wiki</text>
-    <text x="80" y="506" font-size="21" font-weight="400" fill="#657180">仅解释通用术语与原理（如加权公式及常见四分制举例）</text>
-  </g>
+  <!-- Outcome B -->
+  <rect x="856" y="384" width="600" height="186" rx="16" fill="#EEEAF7" stroke="#725692" stroke-width="2.2"/>
+  <text x="886" y="430" font-size="24" font-weight="600" fill="#182A41">情形二 · 两份现行校规实质冲突</text>
+  <text x="886" y="458" font-size="17" fill="#566473" class="en">Unresolved Active Rule Conflict</text>
+  <text x="886" y="502" font-size="19.5" fill="#182A41">两份同为 active 的校内文件对同一事项给出不同数值</text>
+  <text x="886" y="540" font-size="19.5" fill="#725692">禁止模型私自择一折中，并列呈现双方原文与出处供核实</text>
 
-  <!-- Connectors -->
-  <g id="connectors">
-    <path d="M758 218 L838 218" fill="none" stroke="#16857A" stroke-width="2.3" stroke-linecap="round" marker-end="url(#arrow-teal)"/>
-    <path d="M758 338 H798 V435 H838" fill="none" stroke="#B76E3C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-amber)"/>
-  </g>
-
-  <!-- Right Column -->
-  <g id="outcome-complement">
-    <rect x="844" y="126" width="700" height="184" rx="7" fill="#F5FAF9" stroke="#92BDB7" stroke-width="1.7"/>
-    <text x="876" y="171" font-size="25" font-weight="700" fill="#16857A">情形 A · 范围互补或明确的新旧修订</text>
-    <path d="M876 193 L1512 193" fill="none" stroke="#CFDFDC" stroke-width="1.5" stroke-linecap="round"/>
-    <text x="876" y="235" font-size="21" font-weight="400" fill="#202A35">• 范围互补：百科解释 GPA 公式，本校折算采用手册五分制 3.7</text>
-    <text x="876" y="277" font-size="21" font-weight="400" fill="#657180">• 明确修订：秋季通知指明调整 AI-101 类别，按新通知更新</text>
-  </g>
-
-  <g id="outcome-conflict">
-    <rect x="844" y="344" width="700" height="184" rx="7" fill="#FFF9F5" stroke="#DFB899" stroke-width="1.7"/>
-    <text x="876" y="389" font-size="25" font-weight="700" fill="#9A4E1C">情形 B · 两份现行校内文件规定不一致</text>
-    <path d="M876 411 L1512 411" fill="none" stroke="#EFE0D3" stroke-width="1.5" stroke-linecap="round"/>
-    <text x="876" y="453" font-size="21" font-weight="400" fill="#202A35">• 示例：两份均在有效期内的通知对选课学分上限给出不同数值</text>
-    <text x="876" y="495" font-size="21" font-weight="400" fill="#657180">• 处理：禁止模型私自择一，并列给出双方原文与出处供核实</text>
-  </g>
+  <!-- Clean Corridor Connectors (x=680..856, avoiding any crossing!) -->
+  <path d="M680 210 H850" fill="none" stroke="#42784D" stroke-width="2.5" marker-end="url(#arrow-green)"/>
+  <path d="M680 345 H768 V260 H850" fill="none" stroke="#42784D" stroke-width="2.4" marker-end="url(#arrow-green)"/>
+  <path d="M680 385 H768 V477 H850" fill="none" stroke="#725692" stroke-width="2.4" marker-end="url(#arrow-purple)"/>
 </svg>

@@ -1,168 +1,132 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1092" viewBox="0 0 1440 1092" role="img" aria-labelledby="title desc" lang="zh-CN">
-  <title id="title">知禾 · Agentic RAG 系统架构</title>
-  <desc id="desc">文档经结构化解析与父子分段后，建立关键词索引、向量索引和章节目录树，与外部百科分别支持四种检索工具。用户向 ReAct Agent 提问。智能体选择行动、调用工具、观察结果、更新证据，判断是否继续检索或生成带引用的回答。外部限制约束运行，检索轨迹单独记录。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1060" viewBox="0 0 1600 1060" role="img" aria-labelledby="title desc" lang="zh-CN">
+  <title id="title">知禾 CampusPilot 的整体系统架构</title>
+  <desc id="desc">上方为知识组织与活动索引快照层，维护文档生效状态、父子分段与词项向量目录快照，并连接独立本地百科快照。中间为四把检索与阅读工具。下方为受控问答闭环：用户提问先经复杂度路由器分流，简单题走单步快查并在不足时携带状态升级进入多步循环，循环内由交替规划、有效证据工作区与停止预算护栏协同运转，检索轨迹单独留存，最终经支撑核验生成带出处回答。</desc>
   <defs>
     <style>
-      text { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", "Source Han Sans SC", sans-serif; text-anchor: middle; fill: #162e46; font-size: 24px; font-weight: 500 }
-      .heading { font-size: 27px; font-weight: 700 }
-      .kb { fill: #086859 }
-      .tool { fill: #19569d }
-      .react { fill: #514396 }
-      .label { font-size: 20px; fill: #514396; font-weight: 600 }
-      .note { font-size: 19px; fill: #44687b }
-      .frame { stroke-width: 2 }
-      .source-card { fill: #fff; stroke: #82c1b4; stroke-width: 1.8 }
-      .tool-card { fill: #fff; stroke: #8db5e5; stroke-width: 1.8 }
-      .action-card { fill: #fff; stroke: #a89edc; stroke-width: 1.9 }
-      .icon { stroke-width: 1.9; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round }
-      .line { fill: none; stroke-linecap: round; stroke-width: 2.7 }
-      .source-link { stroke: #328d7b; marker-end: url(#arrow-teal) }
-      .tool-link { stroke: #336eb5; marker-end: url(#arrow-blue) }
-      .control-link { stroke: #6756b0; marker-end: url(#arrow-violet) }
-      .aux-link { stroke: #637890; stroke-dasharray: 7 7; marker-end: url(#arrow-slate) }
+      text { font-family: "Noto Sans CJK SC", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", "Source Han Sans SC", sans-serif; }
+      .mono { font-family: Consolas, "Cascadia Mono", "JetBrains Mono", "Microsoft YaHei", monospace; }
     </style>
-    <marker id="arrow-teal" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 12 6 0 12Z" fill="#328d7b"/></marker>
-    <marker id="arrow-blue" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 12 6 0 12Z" fill="#336eb5"/></marker>
-    <marker id="arrow-violet" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 12 6 0 12Z" fill="#6756b0"/></marker>
-    <marker id="arrow-slate" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 12 6 0 12Z" fill="#637890"/></marker>
-    <g id="globe" class="icon">
-      <circle cx="0" cy="0" r="13"/><ellipse cx="0" cy="0" rx="5.6" ry="13"/>
-      <path d="M-13 0H13M-11-7Q0-4 11-7M-11 7Q0 4 11 7"/>
-    </g>
-    <g id="book" class="icon">
-      <path d="M0 11Q-6 7-14 9V-11Q-6-13 0-9Q6-13 14-11V9Q6 7 0 11V-9"/>
-    </g>
-    <g id="key" class="icon">
-      <circle cx="-3.5" cy="-3.5" r="9.5"/><path d="M4 4 13 13M-8-4H1M-8 0H-3"/>
-    </g>
-    <g id="vector" class="icon">
-      <path d="M-9-6-1 6 9-5M-6-9 6-8"/><circle cx="-10" cy="-9" r="3.4"/><circle cx="10" cy="-8" r="3.4"/><circle cx="0" cy="10" r="3.4"/>
-    </g>
+    <marker id="arrow-teal" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#16857A"/>
+    </marker>
+    <marker id="arrow-gray" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#A2ADB8"/>
+    </marker>
   </defs>
-  <rect width="1440" height="1092" fill="#fff"/>
+  <rect width="1600" height="1060" fill="#FFFFFF"/>
 
-  <!-- Three separate functional groups and the independent encyclopedia source. -->
-  <g id="knowledge-base">
-    <rect class="frame" x="32" y="28" width="1032" height="242" rx="23" fill="#eff9f6" stroke="#96cdbf"/>
-    <g class="icon" color="#086859" transform="translate(76 90) scale(1.15)">
-      <ellipse cy="-9" rx="12" ry="4.6"/><path d="M-12-9V9A12 4.6 0 0 0 12 9V-9M-12 0A12 4.6 0 0 0 12 0"/>
-    </g>
-    <text x="174" y="99" class="heading kb">知识库构建</text>
-    <rect class="source-card" x="276" y="55" width="286" height="70" rx="13"/>
-    <text x="419" y="98">文档上传、更新与停用</text>
-    <rect class="source-card" x="628" y="55" width="400" height="70" rx="13"/>
-    <text x="828" y="98">结构化解析与父子分段</text>
-    <g class="line">
-      <path class="source-link" d="M563 90H623"/>
-      <path stroke="#328d7b" d="M828 126V156M204 156H892"/>
-      <path class="source-link" d="M204 156V181"/>
-      <path class="source-link" d="M548 156V181"/>
-      <path class="source-link" d="M892 156V181"/>
-    </g>
-    <rect class="source-card" x="60" y="186" width="288" height="61" rx="12"/>
-    <rect class="source-card" x="404" y="186" width="288" height="61" rx="12"/>
-    <rect class="source-card" x="748" y="186" width="288" height="61" rx="12"/>
-    <text x="204" y="225">关键词索引</text>
-    <text x="548" y="225">向量索引</text>
-    <text x="892" y="225">章节目录树</text>
-  </g>
-  <g id="external-source">
-    <rect class="frame" x="1088" y="28" width="320" height="242" rx="23" fill="#f5f8fb" stroke="#afc6d4"/>
-    <circle cx="1248" cy="105" r="46" fill="#e3edf4"/>
-    <use href="#globe" transform="translate(1248 105) scale(2.06)" color="#426884"/>
-    <text x="1248" y="191" class="heading">外部百科知识源</text>
-    <text x="1248" y="229" class="note">本地快照或在线百科</text>
-  </g>
+  <!-- Top Band: Knowledge Organization & Active Snapshot -->
+  <rect x="48" y="36" width="1124" height="224" rx="7" fill="#FAFBFC" stroke="#D8DFE6" stroke-width="1.7"/>
+  <text x="76" y="80" font-size="25" font-weight="700" fill="#202A35">校内知识组织与活动快照</text>
+  <text x="1144" y="80" font-size="19" text-anchor="end" fill="#657180">仅现行有效（active）文档进入常规检索</text>
 
-  <g id="retrieval-tools">
-    <rect class="frame" x="32" y="324" width="1376" height="138" rx="23" fill="#eff6ff" stroke="#a0c3e9"/>
-    <g class="icon" color="#19569d" transform="translate(71 355) scale(.94)">
-      <rect x="-14" y="-10" width="28" height="22" rx="3"/>
-      <path d="M-6-10V-14H6V-10M-14-1H14M-3-2V3H3V-2" />
-    </g>
-    <text x="142" y="364" class="heading tool" style="font-size:24px">检索工具</text>
-    <g class="line">
-      <path class="source-link" d="M204 248V380"/>
-      <path class="source-link" d="M548 248V380"/>
-      <path class="source-link" d="M892 248V380"/>
-      <path class="source-link" d="M1248 271V380"/>
-    </g>
-    <rect class="tool-card" x="60" y="385" width="288" height="59" rx="12"/>
-    <rect class="tool-card" x="404" y="385" width="288" height="59" rx="12"/>
-    <rect class="tool-card" x="748" y="385" width="288" height="59" rx="12"/>
-    <rect class="tool-card" x="1104" y="385" width="288" height="59" rx="12"/>
-    <g color="#2263a9">
-      <use href="#key" transform="translate(132 415)"/>
-      <use href="#vector" transform="translate(486 415)"/>
-      <use href="#book" transform="translate(830 415)"/>
-      <use href="#globe" transform="translate(1184 415)"/>
-    </g>
-    <text x="226" y="423">关键词检索</text>
-    <text x="570" y="423">语义检索</text>
-    <text x="914" y="423">章节阅读</text>
-    <text x="1270" y="423">Wiki 检索</text>
-  </g>
+  <rect x="76" y="102" width="330" height="58" rx="6" fill="#FFFFFF" stroke="#D8DFE6" stroke-width="1.5"/>
+  <text x="241" y="139" font-size="21" text-anchor="middle" fill="#202A35">文档入库与生效状态接替</text>
+  <path d="M406 131 L442 131" fill="none" stroke="#16857A" stroke-width="1.9" marker-end="url(#arrow-teal)"/>
 
-  <g id="runtime-limits">
-    <rect x="526" y="499" width="388" height="66" rx="13" class="frame" fill="#f7f9fb" stroke="#9eb0c2"/>
-    <g class="icon" color="#4b647e" transform="translate(568 532)">
-      <path d="M0-14 12-9V-1Q12 9 0 14Q-12 9-12-1V-9Z M-5 0-1 4 6-4"/>
-    </g>
-    <text x="742" y="540">步数、预算与重复检索限制</text>
-    <path class="line aux-link" d="M720 566V605"/>
-  </g>
-  <g id="react-agent">
-    <rect class="frame" x="260" y="610" width="920" height="342" rx="23" fill="#f5f3fd" stroke="#b8ade9"/>
-    <text class="heading react" x="720" y="667">ReAct Agent</text>
-    <g class="line">
-      <path class="tool-link" d="M420 646V467"/>
-      <path class="tool-link" d="M1020 463V642"/>
-    </g>
-    <text class="tool" x="371" y="541">请求</text>
-    <text class="tool" x="1069" y="541">返回</text>
-    <rect class="action-card" x="288" y="647" width="264" height="80" rx="13"/>
-    <text x="420" y="695">调用工具</text>
-    <rect class="action-card" x="888" y="647" width="264" height="80" rx="13"/>
-    <text x="1020" y="695">观察检索结果</text>
-    <rect class="action-card" x="288" y="810" width="264" height="80" rx="13"/>
-    <text x="420" y="858">理解问题与选择行动</text>
-    <rect class="action-card" x="888" y="810" width="264" height="80" rx="13"/>
-    <text x="1020" y="858">更新证据与判断缺口</text>
-    <path d="M720 774 824 850 720 926 616 850Z" stroke="#7e6ec6" stroke-width="2" fill="#e8e3fc" stroke-linejoin="round"/>
-    <text class="react" x="720" y="842" style="font-weight:700">是否继续</text>
-    <text class="react" x="720" y="874" style="font-weight:700">检索？</text>
-    <g class="line control-link">
-      <path d="M420 809V732"/>
-      <path d="M553 687H883"/>
-      <path d="M1020 728V805"/>
-      <path d="M887 850H829"/>
-      <path d="M615 850H557"/>
-      <path d="M720 928V993"/>
-    </g>
-    <text x="585" y="834" class="label">继续</text>
-    <text x="760" y="981" class="label">结束</text>
-  </g>
+  <rect x="446" y="102" width="330" height="58" rx="6" fill="#FFFFFF" stroke="#D8DFE6" stroke-width="1.5"/>
+  <text x="611" y="139" font-size="21" text-anchor="middle" fill="#202A35">标题父子分段与路径拼接</text>
+  <path d="M776 131 L812 131" fill="none" stroke="#16857A" stroke-width="1.9" marker-end="url(#arrow-teal)"/>
 
-  <g id="question">
-    <rect class="frame" x="32" y="719" width="176" height="171" rx="18" fill="#eff6ff" stroke="#a0c3e9"/>
-    <g class="icon" color="#2563a5" transform="translate(120 779) scale(1.58)">
-      <path d="M-11-12H11Q16-12 16-7V5Q16 10 11 10H-2L-10 16V10H-11Q-16 10-16 5V-7Q-16-12-11-12Z"/>
-      <path d="M-8-4H8M-8 2H3"/>
-    </g>
-    <text x="120" y="858" class="tool" style="font-weight:700">用户提问</text>
-    <path class="line tool-link" d="M209 850H255"/>
-  </g>
-  <g id="trace-log">
-    <rect class="frame" x="1232" y="719" width="176" height="171" rx="18" fill="#f7f9fb" stroke="#9eb0c2"/>
-    <g class="icon" color="#4b647e" transform="translate(1320 779) scale(1.6)">
-      <rect x="-12" y="-15" width="24" height="30" rx="3"/>
-      <path d="M-6-7H-5M0-7H6M-6 0H-5M0 0H6M-6 7H-5M0 7H6"/>
-    </g>
-    <text x="1320" y="858">检索轨迹记录</text>
-    <path class="line aux-link" d="M1181 850H1227"/>
-  </g>
-  <g id="answer">
-    <rect x="550" y="998" width="340" height="70" rx="15" fill="#514396"/>
-    <text class="heading" x="720" y="1042" style="fill:#fff">生成回答与引用</text>
-  </g>
+  <rect x="816" y="102" width="328" height="58" rx="6" fill="#F5FAF9" stroke="#92BDB7" stroke-width="1.5"/>
+  <text x="980" y="139" font-size="21" font-weight="700" text-anchor="middle" fill="#16857A">增量编码与活动快照切换</text>
+
+  <rect x="76" y="182" width="330" height="54" rx="5" fill="#FFFFFF" stroke="#D8DFE6" stroke-width="1.4"/>
+  <text x="241" y="217" font-size="20" text-anchor="middle" fill="#202A35">词项索引（保留编号完整性）</text>
+  <rect x="446" y="182" width="330" height="54" rx="5" fill="#FFFFFF" stroke="#D8DFE6" stroke-width="1.4"/>
+  <text x="611" y="217" font-size="20" text-anchor="middle" fill="#202A35">稠密向量索引与交叉重排</text>
+  <rect x="816" y="182" width="328" height="54" rx="5" fill="#FFFFFF" stroke="#D8DFE6" stroke-width="1.4"/>
+  <text x="980" y="217" font-size="20" text-anchor="middle" fill="#202A35">章节目录树与父章前提</text>
+
+  <!-- External Wiki Source -->
+  <rect x="1204" y="36" width="348" height="224" rx="7" fill="#FAFBFC" stroke="#D8DFE6" stroke-width="1.7" stroke-dasharray="7 5"/>
+  <text x="1378" y="96" font-size="25" font-weight="700" text-anchor="middle" fill="#202A35">外部通用百科知识源</text>
+  <text x="1378" y="142" font-size="20" text-anchor="middle" fill="#657180">本地百科快照</text>
+  <rect x="1236" y="176" width="284" height="58" rx="5" fill="#FFFFFF" stroke="#D8DFE6" stroke-width="1.4"/>
+  <text x="1378" y="212" font-size="19.5" text-anchor="middle" fill="#657180">仅解释校规未定义的通用概念</text>
+
+  <!-- Middle Band: 4 Retrieval & Reading Tools -->
+  <path d="M241 236 L241 294" fill="none" stroke="#A2ADB8" stroke-width="1.8" marker-end="url(#arrow-gray)"/>
+  <path d="M611 236 L611 294" fill="none" stroke="#A2ADB8" stroke-width="1.8" marker-end="url(#arrow-gray)"/>
+  <path d="M980 236 L980 294" fill="none" stroke="#A2ADB8" stroke-width="1.8" marker-end="url(#arrow-gray)"/>
+  <path d="M1378 260 L1378 294" fill="none" stroke="#A2ADB8" stroke-width="1.8" marker-end="url(#arrow-gray)"/>
+
+  <rect x="48" y="298" width="1504" height="122" rx="7" fill="#F5FAF9" stroke="#92BDB7" stroke-width="1.7"/>
+  <text x="76" y="336" font-size="23" font-weight="700" fill="#16857A">四类检索与阅读动作</text>
+  <text x="1524" y="336" font-size="19" text-anchor="end" fill="#657180">按手头线索形态切换工具并统一返回来源元数据</text>
+
+  <rect x="76" y="352" width="330" height="50" rx="5" fill="#FFFFFF" stroke="#92BDB7" stroke-width="1.4"/>
+  <text x="241" y="384" font-size="20" text-anchor="middle" fill="#202A35"><tspan class="mono">search_lexical</tspan> · 精确代码</text>
+  <rect x="446" y="352" width="330" height="50" rx="5" fill="#FFFFFF" stroke="#92BDB7" stroke-width="1.4"/>
+  <text x="611" y="384" font-size="20" text-anchor="middle" fill="#202A35"><tspan class="mono">search_semantic</tspan> · 口语处境</text>
+  <rect x="816" y="352" width="328" height="50" rx="5" fill="#FFFFFF" stroke="#92BDB7" stroke-width="1.4"/>
+  <text x="980" y="384" font-size="20" text-anchor="middle" fill="#202A35"><tspan class="mono">read_section</tspan> · 目录与章节</text>
+  <rect x="1204" y="352" width="320" height="50" rx="5" fill="#FFFFFF" stroke="#92BDB7" stroke-width="1.4"/>
+  <text x="1364" y="384" font-size="20" text-anchor="middle" fill="#202A35"><tspan class="mono">search_wiki</tspan> · 通用百科</text>
+
+  <!-- Bottom Band: Query Dispatch, Multi-step Workspace Loop & Verification -->
+  <!-- User Question & Complexity Router (Left) -->
+  <rect x="48" y="470" width="356" height="84" rx="6" fill="#FAFBFC" stroke="#D8DFE6" stroke-width="1.7"/>
+  <text x="226" y="520" font-size="24" font-weight="700" text-anchor="middle" fill="#202A35">用户提问</text>
+  <path d="M226 554 L226 594" fill="none" stroke="#16857A" stroke-width="2" marker-end="url(#arrow-teal)"/>
+
+  <rect x="48" y="598" width="356" height="154" rx="7" fill="#FFFFFF" stroke="#92BDB7" stroke-width="1.7"/>
+  <text x="226" y="642" font-size="23" font-weight="700" text-anchor="middle" fill="#16857A">入口复杂度分流</text>
+  <text x="226" y="682" font-size="19.5" text-anchor="middle" fill="#202A35">• 寒暄：零检索直接回复</text>
+  <text x="226" y="718" font-size="19.5" text-anchor="middle" fill="#202A35">• 单步快查：不足时携状态升级</text>
+
+  <path d="M404 675 L466 675" fill="none" stroke="#16857A" stroke-width="2.1" marker-end="url(#arrow-teal)"/>
+  <text x="435" y="658" font-size="17.5" text-anchor="middle" fill="#16857A">进入或升级</text>
+
+  <!-- Controlled Multi-step Loop (Center) -->
+  <rect x="470" y="470" width="756" height="414" rx="7" fill="#FFFFFF" stroke="#92BDB7" stroke-width="1.9"/>
+  <text x="502" y="516" font-size="25" font-weight="700" fill="#202A35">受控多步追查与证据工作区循环</text>
+
+  <!-- Outer Program Guards Bar inside Center -->
+  <rect x="502" y="538" width="692" height="54" rx="5" fill="#FAFBFC" stroke="#D8DFE6" stroke-width="1.4"/>
+  <text x="848" y="572" font-size="19.5" text-anchor="middle" fill="#657180">程序运行护栏：查询去重拦截 · 连续两轮无新增自动停止 · 步数与输入容量上限</text>
+
+  <!-- Planner Box -->
+  <rect x="502" y="622" width="318" height="122" rx="6" fill="#F5FAF9" stroke="#92BDB7" stroke-width="1.6"/>
+  <text x="661" y="666" font-size="22" font-weight="700" text-anchor="middle" fill="#16857A">交替检索规划</text>
+  <text x="661" y="700" font-size="18.5" text-anchor="middle" fill="#202A35">依据当前有效依据与未决缺口</text>
+  <text x="661" y="726" font-size="18.5" text-anchor="middle" fill="#657180">选定工具与并行或串行查询词</text>
+
+  <!-- Scratchpad Box -->
+  <rect x="876" y="622" width="318" height="122" rx="6" fill="#F5FAF9" stroke="#92BDB7" stroke-width="1.6"/>
+  <text x="1035" y="666" font-size="22" font-weight="700" text-anchor="middle" fill="#16857A">有效证据工作区</text>
+  <text x="1035" y="700" font-size="18.5" text-anchor="middle" fill="#202A35">过滤无关干扰 · 按生效期替换旧值</text>
+  <text x="1035" y="726" font-size="18.5" text-anchor="middle" fill="#657180">完整保留中间桥接出处</text>
+
+  <!-- Tool Call & Return Arrows -->
+  <path d="M661 622 L661 424" fill="none" stroke="#16857A" stroke-width="2" marker-end="url(#arrow-teal)"/>
+  <rect x="585" y="434" width="152" height="28" rx="4" fill="#FFFFFF"/>
+  <text x="661" y="454" font-size="18" text-anchor="middle" fill="#16857A">发出工具调用</text>
+
+  <path d="M1035 420 L1035 618" fill="none" stroke="#16857A" stroke-width="2" marker-end="url(#arrow-teal)"/>
+  <rect x="959" y="434" width="152" height="28" rx="4" fill="#FFFFFF"/>
+  <text x="1035" y="454" font-size="18" text-anchor="middle" fill="#16857A">返回候选片段</text>
+
+  <!-- Gap feedback loop inside Center -->
+  <path d="M1035 744 V824 H661 V748" fill="none" stroke="#16857A" stroke-width="2" marker-end="url(#arrow-teal)"/>
+  <rect x="708" y="802" width="280" height="40" rx="5" fill="#FFFFFF" stroke="#C4D8D4" stroke-width="1.3"/>
+  <text x="848" y="828" font-size="18.5" text-anchor="middle" fill="#16857A">仍有可查缺口且未触发停止护栏</text>
+
+  <!-- Right Side: Full Retrieval Trace Log -->
+  <rect x="1264" y="564" width="288" height="236" rx="7" fill="#FAFBFC" stroke="#D8DFE6" stroke-width="1.7"/>
+  <text x="1408" y="618" font-size="23" font-weight="700" text-anchor="middle" fill="#202A35">完整检索轨迹记录</text>
+  <path d="M1294 640 L1522 640" fill="none" stroke="#E6EBEF" stroke-width="1.4"/>
+  <text x="1408" y="684" font-size="19.5" text-anchor="middle" fill="#657180">原样保存各轮原始候选</text>
+  <text x="1408" y="722" font-size="19.5" text-anchor="middle" fill="#657180">已过滤项与被替换旧值</text>
+  <text x="1408" y="760" font-size="19.5" text-anchor="middle" fill="#16857A">供右侧面板复盘与评测诊断</text>
+  <path d="M1194 683 L1260 683" fill="none" stroke="#A2ADB8" stroke-width="1.9" stroke-dasharray="6 5" marker-end="url(#arrow-gray)"/>
+
+  <!-- Final Grounded Generation & Verification Bar -->
+  <path d="M226 752 V974 H466" fill="none" stroke="#A2ADB8" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#arrow-gray)"/>
+  <text x="242" y="958" font-size="18" fill="#657180">单步依据已齐直接进入核验</text>
+
+  <path d="M848 884 L848 932" fill="none" stroke="#16857A" stroke-width="2.1" marker-end="url(#arrow-teal)"/>
+  <rect x="470" y="936" width="1082" height="86" rx="7" fill="#F5FAF9" stroke="#16857A" stroke-width="2"/>
+  <text x="1011" y="974" font-size="24" font-weight="700" text-anchor="middle" fill="#202A35">有据回答生成与支撑核验</text>
+  <text x="1011" y="1005" font-size="19.5" text-anchor="middle" fill="#657180">仅采纳工作区现行依据并核对原文覆盖，明确标注出处，如实区分已核实结论、现行条文冲突与未收录事项</text>
 </svg>
