@@ -194,10 +194,10 @@ def read_section(kb_store, doc_id, section_id=None, outline_only=False):
 def search_campus(kb_store, query, source_type=None, top_k=4):
     snap = kb_store.active_snapshot(source_type=source_type)
     fused = rrf_fuse([
-        snap.bm25_search(query, top_k=10),
-        snap.vector_search(query, top_k=10),
+        snap.bm25_search(query, top_k=20),
+        snap.vector_search(query, top_k=20),
     ])
-    return snap.rerank(query, fused[:10], top_k=top_k)
+    return snap.rerank(query, fused[:20], top_k=top_k)
 
 def lookup_identifier(kb_store, code, source_type=None, top_k=4):
     snap = kb_store.active_snapshot(source_type=source_type)
@@ -263,8 +263,10 @@ def plan_next_step(question, scratchpad, tried_queries, tools):
         tried_summary=tried_queries.compact_summary(),
         tool_schemas=tools.schemas(),
     )
-    if not scratchpad.open_gaps and (plan.is_sufficient or not plan.tool_calls):
+    if not scratchpad.open_gaps and plan.is_sufficient:
         return {"action": "answer", "calls": []}
+    if not plan.tool_calls:
+        return {"action": "stop_with_gap", "calls": []}  # 规划器已无新查找方向，带未闭合缺口收尾
     # 支持同一轮并发发出 1~3 条独立子查询，有桥接依赖的留待下一轮观察后生成
     return {"action": "search", "calls": plan.tool_calls[:3]}
 ```
@@ -373,11 +375,12 @@ def run_agentic_rag_loop(question, tools, config, state=None):
     state = state or LoopState.from_config(config)
     while not state.usage.exhausted() and state.stagnant_steps < 2:
         plan = plan_next_step(question, state.scratchpad, state.tried, tools)
-        if plan["action"] == "answer":
+        if plan["action"] in ("answer", "stop_with_gap"):
+            state.record_stop_reason(plan["action"])
             break
         calls = [c for c in plan["calls"] if not state.tried.is_duplicate(c)]
         if not calls:
-            state.record_duplicate_attempt(plan["calls"])  # 记为一轮无增量并向规划器注入换角度提示
+            state.record_duplicate_attempt(plan["calls"])  # 所提查询均已试过，记无增量并提示换角度
             continue
         raw_hits = execute_parallel_calls(calls, tools, state.tried, state.usage)
         checked = evaluate_and_correct_hits(question, raw_hits, state.scratchpad.open_gaps)
@@ -440,21 +443,22 @@ def dispatch_query(question, tools, config):
 2. <strong>存在冲突卡片或跨源混用</strong>：工作区内含有 `conflict_peer` 冲突并列卡，或同时装入了外部百科 `external_wiki` 与校内规章卡片（需严防拿百科举例替代校规标准，或漏列冲突另一方）。
 3. <strong>硬性断言缺少卡片引用绑定</strong>：回答草稿出现了时限、分值、审批角色或资格否决等硬性条款断言，但句末未绑定工作区中真实存在的 `[card_id]`。
 
-对于缺口已全部闭合、单源无冲突且卡片引用齐全的常规问答，外层程序只做零成本的卡片编号存在性校验，直接放行输出：
+对于缺口已全部闭合、单源无冲突，且草稿中每个含硬性断言的句子均已绑定有效卡片编号的常规问答，外层程序只做零成本的逐句引用绑定校验，直接放行输出（防止“前半句老实标引用、后半句顺嘴补无据限制”的半真半假草稿漏网）：
 
 ```python
 def finalize_with_on_demand_check(question, state, draft=None):
     if not state.scratchpad.cards:
         return build_abstention_reply(question, state.tried)
     draft = draft or llm_generate_from_cards(question, state.scratchpad)
-    cited_ok = state.scratchpad.validate_cited_ids(draft)
+    # 逐句核查：凡含时限、分值、审批或资格限制的硬性断言句，句末均须绑定工作区有效 card_id
+    claims_bound = state.scratchpad.all_hard_claims_cited(draft)
     high_risk = (
         bool(state.scratchpad.open_gaps)
         or state.scratchpad.has_conflict_or_multisource()
-        or (contains_hard_policy_claim(draft) and not cited_ok)
+        or not claims_bound
     )
     if not high_risk:
-        return draft  # 常规满证据题仅做零成本卡片编号校验，避免拖慢响应或误杀合法换算
+        return draft  # 常规满证据题仅做零成本逐句引用校验，避免拖慢响应或误杀合法换算
     return llm_verify_and_rewrite_unsupported(question, draft, state.scratchpad)
 ```
 
@@ -579,7 +583,9 @@ def replay_with_gold_cards(question, gold_cards, config):
 
 这条路线完全不增加新工具，规划器零负担，非常适合单行属性查值；但面对 `"87 分"` 区间匹配与 `"绩点 >= 3.5"` 跨行不等式过滤，依然要靠模型心算，长表行数一多仍可能漏召回。
 
-<strong>路线二（结构化表存储 + 专用查表工具，跨基础设施层与规划工作区层）</strong>：借鉴开源引擎 <strong>RAGFlow</strong> 将结构化字段检索与文本检索相结合的思路，<sup>[13]</sup> 在入库补齐 `"同上"` 的同时，同步提取数值区间上下界（`min_val`、`max_val`）与数值列字典写入本地 SQLite 的 `doc_tables` 表（与所属文档的 `status` 绑定，文档停用时名下表格自动退出活动范围）。随后向规划层暴露一把免猜 `doc_id`、按表格主题与数值条件联合检索的 `query_structured_table` 工具：
+<strong>路线二（结构化表存储 + 专用查表工具，跨基础设施层与规划工作区层）</strong>：借鉴开源引擎 <strong>RAGFlow</strong> 将结构化字段检索与文本检索相结合的思路，<sup>[13]</sup> 在入库补齐 `"同上"` 的同时，同步提取数值区间上下界（`min_val`、`max_val`）与数值列字典写入本地 SQLite 的 `doc_tables` 表，并与所属文档的 `status` 绑定（文档停用时名下表格自动退出活动范围）。
+
+入库解析 `85～89`、`90～100` 这类离散整数分档时，还需结合表注对齐小数边界规则（例如总评先按四舍五入取整再查表，或统一归一化为左闭右开连续区间 `[85, 90)`，防止 `89.5` 分掉进两档缝隙漏检）。随后向规划层暴露一把免猜 `doc_id`、按表格主题与数值条件联合检索的 `query_structured_table` 工具：
 
 ```python
 def query_structured_table(kb_store, table_topic, point_val=None, min_col=None, min_limit=None):
@@ -613,15 +619,11 @@ def query_structured_table(kb_store, table_topic, point_val=None, min_col=None, 
 
 ## X.7 本章小结
 
-顺着知禾（CampusPilot）从 12 行最小基线一路迭代下来可以看到，可靠的 Agentic RAG 并不是“把搜索框塞进循环里让大模型多搜几次”那样简单，而是检索基础设施层、智能体规划与工作区层、外层运行程序（Harness）层各司其职的协同结果。
+如果你准备把自己的文档接入智能体，不妨先放进两三份有章节层级、也有新旧修订的真实材料，拿日常最常被问到的几句话试一试。先别急着把多步循环、入口分流和生成核验全都加上去，就从最简单的混合检索起步，点开右侧轨迹看看它到底查到了什么、漏掉了什么。
 
-动手为你自己的业务文档搭建检索智能体时，不必第一天就把多跳循环、复杂度分流和二次支撑核验全都堆上去。不妨先基于混合召回重排搭起最简闭环，接上右侧那样的轨迹与上下文诊断视图，沿着诊断漏斗哪一环掉点就补哪一环。
+遇到答错或跑慢的时候，顺着轨迹往往一眼就能看出该补哪一处：作废的旧通知混进了候选，或者读到了具体条文却漏了章首的适用范围，问题出在底层的文档状态与分段结构；手头已经拿到了课程代码却还在用大段口语反复搜，问题出在工具分工与查询改写；查回来的几轮材料里混着无关规定和过期说法，就该用工作区把有效依据和桥接线索单独理出来；至于查不到未收录规定时一直空转、简单查号也跟着跑好几轮，或是答到后半句顺嘴编出原文没有的结论，则需要由外层程序接管停止条件、请求分流与按需核验。每加一层设计，都放回那五类常见题型里核对一遍，看看答准了多少，又多花了多少等待时间与调用开销。
 
-面对第一批真实错题时，可以顺次追问三件事：<strong>检索空间本身的文档时效与章节前提理顺了吗？多步追查时的查询改写与工作区卡片拼装守住核心依据和桥接出处了吗？外层的无增量停机护栏、入口复杂度路由与按需支撑核验在质量与调用账单之间算得过账吗？</strong>每加一项机制，都用固定的回归题集核实净收益。
-
-本章在保持基础语言模型权重不变的前提下，依靠底层知识组织、渐进检索动作、结构化证据工作区与外层运行护栏，让单个智能体具备了扎实的多步查证能力。面对跨领域超大规模资料库的深度调研时，可以把不同检索分支委派给多名子智能体并行深挖后再汇总证据卡片（第 6 章多智能体协作）。
-
-日常排障中试出来的有效查询改写套路与表格核查步骤，可以沉淀为可复用的检索技能与检查组件（第 7 章自进化智能体）；而如果希望进一步减轻对手工提示词的依赖，利用多轮搜索交互轨迹与答题结果反馈直接把“何时检索、怎样构词、何时停手”训练进模型参数（如 <strong>Search-R1</strong> 等强化学习方法<sup>[14]</sup>），则可以继续进入第 8 章 Agentic RL 的学习。
+本章始终保持基础模型的权重不变，靠整理外部知识、规范查找动作与收紧运行边界来让回答有据可查。随着任务继续扩展，复杂调研可以把不同查找分支交给多位成员并行深挖，日常试出来的改写与查表经验可以沉淀为可复用的技能，也可以进一步利用检索轨迹与结果反馈直接训练模型的查询与停止策略，这些方向都可以与下篇其他专题自然衔接。
 
 ## 思考题
 
