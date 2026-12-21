@@ -333,7 +333,7 @@ def integrate_evidence(question, usable_spans, scratchpad):
     return {"changed_cards": added + removed, "open_gaps": scratchpad.open_gaps}
 ```
 
-这套证据卡片拼装机制在多步追查中守住了三条关键准则：
+工程实现时，上一小节的候选评估精炼与这里的卡片提取对齐在底层共享同一次结构化大模型调用，一次返回相关性结论、回退建议以及卡片增删与剩余缺口，使单轮检索收敛为“规划查询”与“评估建卡”两次模型请求。这套证据卡片拼装机制在多步追查中守住了三条关键准则：
 
 - <strong>按适用前提去噪</strong>：检出片段的适用对象或时段前提与当前提问不符（如教职工考勤规定、寒暑假专属延时条款用于平时周三）时，直接拒入工作区（或仅在对比说明时标注清楚适用范围），记入后台过滤日志。
 - <strong>淘汰旧判断但完整留桥、叠加补充</strong>：秋季通知以 `amendment` 角色进入工作区时，仅淘汰课程总表里过期的“通识选修课”分类判断，同时完整保留 `《人工智能导论》↔ AI-101` 这张 `bridge_fact` 桥接卡与第 4.3 节 `primary_rule` 主干审批卡，并将“传染病隔离线上电子备案”补充细则一并留存；若遇到两份同为现行有效且无替代关系的冲突文件，则均标为 `conflict_peer` 并列保留。
@@ -380,7 +380,7 @@ def run_agentic_rag_loop(question, tools, config, state=None):
             break
         calls = [c for c in plan["calls"] if not state.tried.is_duplicate(c)]
         if not calls:
-            state.record_duplicate_attempt(plan["calls"])  # 所提查询均已试过，记无增量并提示换角度
+            state.record_duplicate_attempt(plan["calls"])  # 所提查询均已试过：stagnant_steps+1、计入配额并注入换角度提示
             continue
         raw_hits = execute_parallel_calls(calls, tools, state.tried, state.usage)
         checked = evaluate_and_correct_hits(question, raw_hits, state.scratchpad.open_gaps)
@@ -405,12 +405,12 @@ def run_agentic_rag_loop(question, tools, config, state=None):
 
 <p class="caption"><em>图 X-8 复杂度三级路由、带状态升级与按需支撑核验。纯寒暄免检直答，简单查号走单步快查；单步建卡后若发现未闭合缺口，携带首轮已获卡片与查询记录无缝转入多步交替循环。</em></p>
 
-入口处由规则预筛（如识别纯寒暄或提取显式表格代码）结合轻量分类器判定档位。进入 `single_step` 通道的请求先执行一次检索与快速建卡检验：若 `open_gaps` 为空则直接合并生成答复；若读出“仍缺该课程当学期类别”或“待核父章适用说明”等未闭合缺口，首轮已经建好的 `EvidenceCard`、已查指纹 `tried` 与剩余 `open_gaps` 会随 `state` 原封不动传入 `run_agentic_rag_loop`，直接从第 2 步接着追查：
+入口处由规则预筛（如识别纯寒暄，或按正则提取显式编号直接构造 `lookup_identifier` 调用，其余单跳问句默认构造 `search_campus(question)`）结合轻量分类器判定档位，无需为生成首轮查询额外请求大模型。进入 `single_step` 通道的请求先执行一次检索与快速建卡检验：若 `open_gaps` 为空则直接合并生成答复；若读出“仍缺该课程当学期类别”或“待核父章适用说明”等未闭合缺口，首轮已经建好的 `EvidenceCard`、已查指纹 `tried` 与剩余 `open_gaps` 会随 `state` 原封不动传入 `run_agentic_rag_loop`（并重置 `stagnant_steps = 0` 给正式规划器留足两轮改写容错空间），直接从第 2 步接着追查：
 
 ```python
 def dispatch_query(question, tools, config):
     state = LoopState.from_config(config)
-    route = route_query_complexity(question)  # 规则预筛结合轻量分类器
+    route = route_query_complexity(question)  # 规则预筛结合轻量分类器，按显式编号或原问句直接构造 initial_call
     if route.mode == "no_retrieval":
         return reply_conversational_only(question)  # 严禁输出任何本校具体规定或数字
     if route.mode == "single_step":
@@ -418,8 +418,9 @@ def dispatch_query(question, tools, config):
         fast = quick_card_and_answer(question, hits, state.scratchpad)
         if not state.scratchpad.open_gaps and fast.is_sufficient:
             return finalize_with_on_demand_check(question, state, draft=fast.answer)
-        # 首轮发现隐藏缺口时，保留已入库卡片与查询指纹直接升级多步追查，不重跑首轮检索
+        # 首轮未闭合时继承已获卡片、缺口与查询指纹升级多步追查，并重置 stagnant_steps 给足改写空间
         state.advance({"changed_cards": fast.changed_cards, "open_gaps": state.scratchpad.open_gaps})
+        state.stagnant_steps = 0
     return run_agentic_rag_loop(question, tools, config, state=state)
 ```
 
@@ -563,13 +564,13 @@ def replay_with_gold_cards(question, gold_cards, config):
 
 > <strong>实验 X-6：为知禾增加一项检索能力。</strong>
 >
-> 从表 X-7 或自有文档库的真实痛点中选定一项扩展目标，写明预期交互、涉及的执行层级与硬性验收条件，借助 AI 编码工具在知禾现有代码上完成实现。
+> 问“考了 85 分折算多少绩点”时知禾答得稳稳当当，换成“缓考考了 87 分记多少绩点”，它却可能漏掉 `85～89` 那一行，或者看不懂表格里的“同上”。从表 X-7 里挑一个这样的短板，或者干脆换进三五份你自己手头常查的制度手册与技术文档，先定好准备改哪一层、怎样算改对了，再请 AI 编码工具配合你在知禾上把它做出来。
 >
-> 改造完成后，打开运行诊断视图对比修改前后的轨迹时间线、上下文水位漏斗与卡片绑定高亮，记录专项测试题的改善情况以及表 X-6 五类常规回归题的延迟与 Token 变化，并说明你作出的一项关键设计取舍与尚未覆盖的边界情形。
+> 跑通之后，打开右侧诊断视图对照改动前后的轨迹时间线、上下文水位和卡片高亮：原本答错的题现在是靠哪一步拿到了依据？再把表 X-6 那五类日常问题重跑一遍，看看新加的能力有没有让普通问答变慢，还有哪些边界情况没兜住。
 
 ### X.6.2 从多列规章表格查询切入设计
 
-如果你打算从最具 RAG 代表性的第一个方向——“多列规章表格与数值区间查询”切入，不妨先打开《本科生学业与选课手册》里的成绩与绩点记载表看一眼它的原始结构：第一行写明百分制区间 `90～100` 对应等级 `A`、五分制绩点 `4.0`，第四列“缓考与补考成绩记载说明”写着“缓考按卷面实得成绩记载；补考合格统一按 60 分（绩点 1.0）记载”；紧接着第二行 `85～89`（`B+`、绩点 `3.7`）与后续各行的第四列，全都简写成了 `"同上"` 二字。
+如果你打算从最具 RAG 代表性的第一个方向——“多列规章表格与数值区间查询”切入，不妨先打开《本科生学业与选课手册》里的成绩与绩点记载表看一眼它的原始结构：第一行写明百分制区间 `90～100` 对应等级 `A`、五分制绩点 `5.0`，第四列“缓考与补考成绩记载说明”写着“缓考按卷面实得成绩记载；补考合格统一按 60 分（绩点 1.0）记载”；紧接着第二行 `85～89`（`B+`、绩点 `3.7`）与后续各行的第四列，全都简写成了 `"同上"` 二字。
 
 为什么前面已经有了父子分段补表头和混合重排检索，遇到这张表还是容易出错？根源在于纯文本切片与稠密向量面对二维规章表格时有三个天然盲区：
 
@@ -610,7 +611,7 @@ def query_structured_table(kb_store, table_topic, point_val=None, min_col=None, 
 选定路线后，建议参照软件工程中的测试先行习惯，在让 AI 编码工具改代码之前先定下三条硬性验收标准：
 
 1. <strong>区间中间值与省略列准确命中</strong>：提问“我上学期缓考获批，这学期参加缓考考了 `87` 分，成绩单记多少分、折算多少绩点？”，工作区必须命中 `85～89` 对应行并带出补齐 `"同上"` 后的缓考实得说明，准确答出记 `87` 分、折算绩点 `3.7` 并附手册章节出处。
-2. <strong>跨行阈值反查完整无遗漏</strong>：提问“想拿到 `3.5` 以上绩点，期末至少要考多少分？”，工具应完整取回 `85～89`（`3.7`）与 `90～100`（`4.0`）两档达标行并按分数下限答出至少 `85` 分，不因切片截断漏掉边界档位。
+2. <strong>跨行阈值反查完整无遗漏</strong>：提问“想拿到 `3.5` 以上绩点，期末至少要考多少分？”，工具应完整取回 `85～89`（`3.7`）与 `90～100`（`5.0`）两档达标行并按分数下限答出至少 `85` 分，不因切片截断漏掉边界档位。
 3. <strong>常规五类体检题零退化回归</strong>：重跑表 X-6 中的五类常规体检题，在运行诊断视图的时间线中确认场景 1～5 的普通文字条文提问未误触发 `query_structured_table`，单步快查题的调用次数与响应延迟保持原有水平；同时测试将该表格所属旧文件标为 `deprecated` 后，查表工具能同步屏蔽已废止表格。
 
 把这三条验收预期连同知禾现有的入库模块、工具注册器与工作区代码一并交给 AI 编码工具，实现后逐条在诊断视图里核对时间线、水位漏斗与卡片高亮。如果发现普通问题偶尔误调查表工具，就收紧工具的参数说明与规划提示词，直到专项新题与常规回归题全部稳稳过关。
@@ -623,7 +624,7 @@ def query_structured_table(kb_store, table_topic, point_val=None, min_col=None, 
 
 遇到答错或跑慢的时候，顺着轨迹往往一眼就能看出该补哪一处：作废的旧通知混进了候选，或者读到了具体条文却漏了章首的适用范围，问题出在底层的文档状态与分段结构；手头已经拿到了课程代码却还在用大段口语反复搜，问题出在工具分工与查询改写；查回来的几轮材料里混着无关规定和过期说法，就该用工作区把有效依据和桥接线索单独理出来；至于查不到未收录规定时一直空转、简单查号也跟着跑好几轮，或是答到后半句顺嘴编出原文没有的结论，则需要由外层程序接管停止条件、请求分流与按需核验。每加一层设计，都放回那五类常见题型里核对一遍，看看答准了多少，又多花了多少等待时间与调用开销。
 
-本章始终保持基础模型的权重不变，靠整理外部知识、规范查找动作与收紧运行边界来让回答有据可查。随着任务继续扩展，复杂调研可以把不同查找分支交给多位成员并行深挖，日常试出来的改写与查表经验可以沉淀为可复用的技能，也可以进一步利用检索轨迹与结果反馈直接训练模型的查询与停止策略，这些方向都可以与下篇其他专题自然衔接。
+到这里为止，知禾查资料的本事全都来自外部的目录结构、工具分工与运行边界，模型本身并没有因为查过一百次校规而变得更熟练。如果想让它在一次次问答后自己记住好用的改写与查表办法，或是把“什么时候该查、查到哪里该停”直接训练进模型参数里，就可以顺着检索轨迹继续往经验演化与强化学习方向走下去。
 
 ## 思考题
 
@@ -667,5 +668,3 @@ def query_structured_table(kb_store, table_topic, point_val=None, min_col=None, 
 [12] ASAI A, WU Z, WANG Y, et al. Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection[C]//International Conference on Learning Representations. 2024. [https://arxiv.org/abs/2310.11511](https://arxiv.org/abs/2310.11511).
 
 [13] INFINIFLOW. RAGFlow: Open-Source RAG Engine Based on Deep Document Understanding[CP/OL]. [2026-12-12]. [https://github.com/infiniflow/ragflow](https://github.com/infiniflow/ragflow).
-
-[14] JIN B, ZENG H, YUE Z, et al. Search-R1: Training LLMs to Reason and Leverage Search Engines with Reinforcement Learning[EB/OL]. (2025-03-12) [2026-12-10]. [https://arxiv.org/abs/2503.09516](https://arxiv.org/abs/2503.09516).
