@@ -1,0 +1,17 @@
+{
+  "rounds": [
+    [
+      {"doc_id": "academic_handbook", "section_id": "4.3"},
+      {"doc_id": "staff_attendance_rules", "section_id": "2"}
+    ],
+    [{"doc_id": "academic_handbook", "section_id": "5"}],
+    [
+      {"doc_id": "notice_2026_autumn", "section_id": "2"},
+      {"doc_id": "notice_2026_autumn", "section_id": "3"}
+    ]
+  ],
+  "round1_off_topic": [
+    {"doc_id": "staff_attendance_rules", "section_id": "2"}
+  ],
+  "retry_query": "本科生期末考试因病缺考 缓考申请与审批规定"
+}

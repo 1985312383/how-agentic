@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>知禾 · CampusPilot</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+    <symbol id="up" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M3 14v6h18v-6"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M3 14v6h18v-6"/></symbol>
+    <symbol id="gear" viewBox="0 0 24 24"><path d="M10 2h4l.8 2.6 2.2.9 2.5-1.1 2 3.5-2 2 .1 3.6 2 2.1-2.1 3.6-2.5-1-2.2 1.1L14 22h-4l-.8-2.7L7 18.2l-2.5 1-2.1-3.6 2-2.1.1-3.6-2-2 2-3.5L7 5.5l2.2-.9Z"/><circle cx="12" cy="12" r="3.6"/></symbol>
+    <symbol id="book" viewBox="0 0 24 24"><path d="M2 5q5-3 10 .5Q17 2 22 5v15q-5-3-10 .5Q7 17 2 20ZM12 5.5v15"/></symbol>
+    <symbol id="swap" viewBox="0 0 24 24"><path d="M3 7h18l-5-5M21 17H3l5 5"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="M5 3l15 9-15 9Z"/></symbol>
+    <symbol id="sheet" viewBox="0 0 24 24"><path d="M5 2h9l5 5v15H5Zm9 0v6h5M9 12h6m-6 4h6"/></symbol>
+    <symbol id="right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="cross" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+  </svg>
+  <header class="mast">
+    <h1>知禾<span lang="en">CampusPilot</span></h1>
+    <nav aria-label="轨迹与设置">
+      <input type="file" id="file" accept=".json,application/json" hidden>
+      <button id="load" title="导入轨迹" aria-label="导入轨迹"><svg><use href="#up"/></svg><span>导入轨迹</span></button>
+      <button id="save" title="导出轨迹" aria-label="导出轨迹" disabled><svg><use href="#down"/></svg><span>导出轨迹</span></button>
+      <button id="setup" title="设置" aria-label="设置"><svg><use href="#gear"/></svg><span>设置</span></button>
+    </nav>
+  </header>
+  <main>
+    <section class="pane chat" aria-labelledby="chat-title">
+      <div class="pane-title">
+        <h2 id="chat-title">校园问答</h2>
+        <select id="cases" aria-label="选择体检题"></select>
+        <a href="#inspector">看诊断</a>
+      </div>
+      <div id="reading" class="scroll">
+        <p id="question"></p>
+        <h3 class="author"><svg><use href="#book"/></svg>知禾</h3>
+        <div id="answer" aria-live="polite"></div>
+        <div id="sources"></div>
+      </div>
+      <form id="composer">
+        <textarea id="input" placeholder="输入校园问题，或直接运行上方体检题…" aria-label="校园问题" rows="2" maxlength="2000"></textarea>
+        <div class="inline">
+          <select aria-label="检索方案" id="mode">
+            <option value="full">完整知禾</option>
+            <option value="single">单步检索</option>
+            <option value="minimal">无控多步</option>
+          </select>
+          <button id="environment" type="button">离线体验</button>
+          <button id="run" title="运行（Enter）" aria-label="运行"><svg><use href="#play"/></svg></button>
+        </div>
+      </form>
+    </section>
+    <section class="pane diagnostics" id="inspector" aria-labelledby="trace-title">
+      <div class="pane-title">
+        <h2 id="trace-title">运行诊断</h2>
+        <button id="compare" disabled><svg><use href="#swap"/></svg>对比三种方案</button>
+      </div>
+      <div class="scroll" id="review">
+        <div id="summary"></div>
+        <div id="matrix"></div>
+        <div class="tabs" aria-label="诊断视图">
+          <button aria-pressed="true" data-tab="timeline">检索轨迹</button>
+          <button aria-pressed="false" data-tab="evidence">证据卡片</button>
+          <button aria-pressed="false" data-tab="verification">生成核验</button>
+        </div>
+        <div id="timeline"></div>
+        <div id="evidence" hidden></div>
+        <div id="verification" hidden></div>
+      </div>
+      <button id="replay" disabled><svg><use href="#play"/></svg>标准证据注入重放</button>
+    </section>
+  </main>
+  <div id="notice" role="status" hidden></div>
+  <dialog id="settings" aria-labelledby="settings-title">
+    <form id="preferences">
+      <div class="inline"><h2 id="settings-title">运行设置</h2><button type="button" id="close" aria-label="关闭"><svg><use href="#cross"/></svg></button></div>
+      <label><input type="checkbox" name="live"> 启用实时模型</label>
+      <p>离线时可查看五道体检题。实时运行会向配置的接口发送问题与相关材料，并可能产生费用。三方案对比会分别执行三次问答。</p>
+      <fieldset id="api" hidden>
+        <legend>留空的项目使用服务端环境变量</legend>
+        <label>API 地址<input type="url" name="base_url" placeholder="LLM_BASE_URL" autocomplete="off"></label>
+        <label>模型名称<input name="model" placeholder="LLM_MODEL" autocomplete="off"></label>
+        <label>API 密钥<input type="password" name="api_key" placeholder="LLM_API_KEY" autocomplete="off"></label>
+        <p>手填地址时请同时填写对应密钥。配置仅在当前页面使用。</p>
+      </fieldset>
+      <label><input type="checkbox" name="hybrid"> 本地混合召回与重排</label>
+      <p>需先准备嵌入模型与重排模型。关闭时使用本地词项检索。</p>
+      <button class="primary">应用设置</button>
+    </form>
+  </dialog>
+</body>
+</html>

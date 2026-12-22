@@ -1,0 +1,42 @@
+[
+  {
+    "id": "jw03", "title": "办事表格与窗口",
+    "question": "办事表格 JW-03 对应的申请事项和提交窗口是什么？",
+    "gold_cards": [
+      {"doc": "academic_handbook", "section": "6", "from": "| JW-03", "to": "3 号窗口", "label": "补办事项与窗口"}
+    ]
+  },
+  {
+    "id": "dorm", "title": "教学周晚归",
+    "question": "平时教学周周三晚上自习到十二点回宿舍，能在小程序报备晚归吗？",
+    "gold_cards": [
+      {"doc": "dormitory_guide", "section": "3", "from": "仅限学校正式公布", "to": "不开放小程序晚归报备", "label": "章首适用时段"}
+    ]
+  },
+  {
+    "id": "ai101", "title": "期末因病缓考",
+    "question": "本学期《人工智能导论》期末发烧去不了考场，提前多久申请、找谁审批？",
+    "gold_cards": [
+      {"doc": "academic_handbook", "section": "4.3", "from": "2. **专业核心课", "to": "两级核准后方可生效。", "label": "缓考时限及两级审批"},
+      {"doc": "academic_handbook", "section": "5", "from": "| AI-101 |", "to": "人工智能导论", "role": "bridge_fact", "label": "课名与代码"},
+      {"doc": "notice_2026_autumn", "section": "2", "from": "经校本科教学", "to": "AI-101", "role": "amendment", "label": "当学期课程类别"},
+      {"doc": "notice_2026_autumn", "section": "3", "from": "为便利秋冬季", "to": "纸质归档联即可。", "role": "amendment", "label": "隔离期间线上备案"}
+    ]
+  },
+  {
+    "id": "gpa", "title": "学分加权与校内折算",
+    "question": "学分绩点如何按学分加权计算？在本校考 85 分折算多少绩点？",
+    "gold_cards": [
+      {"doc": "wiki_concepts", "section": "1", "from": "平均学分绩点", "to": "C_i}$$", "label": "通用加权公式"},
+      {"doc": "academic_handbook", "section": "4.4", "from": "| 85～89", "to": "3.7", "label": "本校五分制折算"}
+    ]
+  },
+  {
+    "id": "scholarship", "title": "缓考记分与评奖资格",
+    "question": "缓考考了 90 分记多少分？还能不能参评国家奖学金？",
+    "open_gaps": ["国家奖学金参评资格"],
+    "gold_cards": [
+      {"doc": "academic_handbook", "section": "4.4", "from": "| 90～100", "to": "缓考按卷面实得成绩记载", "label": "缓考成绩记载"}
+    ]
+  }
+]

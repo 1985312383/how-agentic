@@ -1,0 +1,5 @@
+# 离线词项实验只用 Python 标准库。完整混合检索使用第 4 章的 CPU 模型。
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.14.1 ; sys_platform == 'darwin'
+torch==2.14.1+cpu ; sys_platform != 'darwin'
+sentence-transformers==6.3.0
