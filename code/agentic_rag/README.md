@@ -30,7 +30,7 @@ python campus_pilot/app.py --open-browser
 | --- | --- | --- | --- |
 | X.1.3 | [X-1 最小检索循环会在哪里失手](X-1_minimal_loop/README.md) | 420 字符固定切分 + 单一通用搜索 + 原样累加历史，会在哪四类问题上出错？ | 作为无控多步基线，暴露状态、层级、工具噪声与空转四处硬伤 |
 | X.2.1～X.2.2 | [X-2 停用旧文件与顺着目录补齐前提](X-2_status_and_hierarchy/README.md) | 不重启服务导入新通知如何立即屏蔽旧规？平时周三问晚归怎样读回第 3 章开头的寒暑假前提？ | 复用 `index_store.py` 与 `tools.py` 的原子快照刷新、父子分段和 `read_section` |
-| X.2.3～X.2.4 | [X-3 按手头线索选工具与守住来源边界](X-3_tools_and_authority/README.md) | 口语混着表格号 `JW-03` 怎么查？百科四分制 `3.3` 与本校五分制 `3.7`、双现行文件冲突如何划清边界？ | 对比单一入口与四工具分工 + 查询改写，验证内外知识源隔离与冲突并列展示 |
+| X.2.3～X.2.4 | [X-3 按手头线索选工具与守住来源边界](X-3_tools_and_authority/README.md) | 口语混着表格号 `JW-03` 怎么查？百科四分制 `3.3` 与本校五分制 `4.5`、双现行文件冲突如何划清边界？ | 对比单一入口与四工具分工 + 查询改写，验证内外知识源隔离与冲突并列展示 |
 | X.3.1～X.3.3 | [X-4 多步追查与工作区里的证据取舍](X-4_multihop_scratchpad/README.md) | 多轮原始历史与结构化证据卡片差在哪？并行拆解与串行交替追查各自在什么资料条件下更划算？ | 复用 `scratchpad.py` 的单次合并评估建卡（去噪、留桥、修订叠加）并对比条件 A/B/C |
 | X.4.1～X.4.3 | [X-5 什么时候该走快道，什么时候该停手核验](X-5_routing_and_grounding/README.md) | 简单查号如何省掉多余轮次且不漏隐蔽多跳？未收录国奖题如何停步，又不让字面核查误杀 `87 分` 区间换算？ | 复用 `harness.py` 的状态继承单步升级、连续无增量停机与高风险按需支撑核验 |
 | X.6 | [X-6 为知禾增加一项检索能力](X-6_capability_extension/README.md) | 面对多列规章表格里的区间落点与“同上”省略，如何选层改造并用五类回归题守住原有体验？ | 提供设计引导 `OPEN_DESIGN.md` 与五类回归体检脚本，在 `campus_pilot/` 副本上动手落地 |
@@ -80,7 +80,7 @@ code/agentic_rag/
 │   └── inspector.py                轨迹时间线统计、上下文水位漏斗、断言绑定校验与 replay_with_gold_cards
 ├── X-1_minimal_loop/               实验 X-1：420 字符切分 + minimal_rag_loop 四题复现四类失误
 ├── X-2_status_and_hierarchy/       实验 X-2：在线停用春季通知快照同步 + 晚归题路径前缀与 read_section
-├── X-3_tools_and_authority/        实验 X-3：单一搜索 vs 四工具+查询改写（JW-03 / GPA 3.3 vs 3.7 / 双现行冲突）
+├── X-3_tools_and_authority/        实验 X-3：单一搜索 vs 四工具+查询改写（JW-03 / GPA 3.3 vs 4.5 / 双现行冲突）
 ├── X-4_multihop_scratchpad/        实验 X-4：固定三轮片段测 messages vs 卡片；条件 A/B/C 测并行 vs 串行
 ├── X-5_routing_and_grounding/      实验 X-5：路由状态继承升级账单 + 字面核验误杀 87 分 vs 高风险按需核验
 ├── X-6_capability_extension/       实验 X-6：设计引导 OPEN_DESIGN.md + 表 X-6 五类回归体检入口

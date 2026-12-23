@@ -28,7 +28,7 @@
     "question": "学分绩点如何按学分加权计算？在本校考 85 分折算多少绩点？",
     "gold_cards": [
       {"doc": "wiki_concepts", "section": "1", "from": "平均学分绩点", "to": "C_i}$$", "label": "通用加权公式"},
-      {"doc": "academic_handbook", "section": "4.4", "from": "| 85～89", "to": "3.7", "label": "本校五分制折算"}
+      {"doc": "academic_handbook", "section": "4.4", "from": "| 85～89", "to": "4.5", "label": "本校五分制折算"}
     ]
   },
   {

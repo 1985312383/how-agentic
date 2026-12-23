@@ -267,10 +267,10 @@ class TestLessons(unittest.TestCase):
                   "min_limit": {"type": "number", "minimum": 0, "maximum": 5}}
         tool = (lambda store, **args: args, "参数校验样例", params, ["point_val"])
         with patch.dict(_TOOLS, {"query_structured_table": tool}):
-            values = dict(point_val=87, min_limit=3.5)
+            values = dict(point_val=87, min_limit=4.2)
             self.assertEqual(tools.call("query_structured_table", values), values)
             for key, value in [("point_val", 101), ("point_val", 87.5), ("point_val", True),
-                               ("min_limit", float("nan")), ("min_limit", -1), ("min_limit", "3.5")]:
+                               ("min_limit", float("nan")), ("min_limit", -1), ("min_limit", "4.2")]:
                 with self.assertRaises(ToolError):
                     tools.call("query_structured_table", {**values, key: value})
         with self.assertRaises(ToolError):
@@ -288,7 +288,7 @@ class TestLessons(unittest.TestCase):
             self.assertTrue(call["hits"])
             for hit in call["hits"]:
                 self.assertEqual(hit["source_type"] == "external_wiki", call["name"] == "search_wiki")
-        self.assertIn("3.7", result["answer"])
+        self.assertIn("4.5", result["answer"])
         self.assertNotIn("3.3", result["answer"])
         _, conflict = lesson(3, "--case", "conflict")
         peers = {c["doc_id"] for c in conflict["cards"] if c["role"] == "conflict_peer"}
@@ -338,7 +338,7 @@ class TestLessons(unittest.TestCase):
         drafts = {(r["case_id"], r["policy"]): r for r in lesson(5, "--part", "grounding") if "policy" in r}
         self.assertIn("87", drafts["interval", "literal"]["verification"]["missing"])
         self.assertTrue(drafts["interval", "always"]["verification"]["triggered"])
-        self.assertIn("3.7", drafts["interval", "on_demand"]["answer"])
+        self.assertIn("4.5", drafts["interval", "on_demand"]["answer"])
         self.assertNotIn("通常不能参评", drafts["unsupported", "on_demand"]["answer"])
         for key in ("interval", "bound", "uncited", "unsupported"):
             check = drafts[key, "on_demand"]["verification"]

@@ -33,8 +33,8 @@ python app.py --port 8780 --data-dir ./results/dev-run --open-browser
 
 | 语料文件 | `source_type` | 初始 `status` | 涵盖的核心规则与实验线索 |
 | --- | --- | --- | --- |
-| [`academic_handbook.md`](corpus/academic_handbook.md) | `handbook` | `active` | 第 4.3 节分档缓考审批（24h vs 48h 两级审批）、第 4.4 节五分制绩点表（`90～100` 记 `5.0`、`85～89` 记 `3.7` 及 `"同上"` 省略列）、第 5 章课程总表（`AI-101` 默认通识选修及代码附注）、第 6 章表格索引（`JW-01`～`JW-04`） |
-| [`dormitory_guide.md`](corpus/dormitory_guide.md) | `handbook` | `active` | 第 1 章平时教学周 23:00 锁门与逾时登记、第 2.2 节一卡通遗失 10 秒冻结与 `JW-03` 补办指引、第 3 章章首“仅限寒暑假集中留校”前提 + 七百余字 3.1 节 + 3.2 节小程序晚归延时报备 |
+| [`academic_handbook.md`](corpus/academic_handbook.md) | `handbook` | `active` | 第 4.3 节分档缓考审批（24h vs 48h 两级审批）、第 4.4 节五分制绩点表（`90～100` 记 `5.0`、`85～89` 记 `4.5` 及 `"同上"` 省略列）、第 5 章课程总表（`AI-101` 默认通识选修及代码附注）、第 6 章表格索引（`JW-01`～`JW-07`） |
+| [`dormitory_guide.md`](corpus/dormitory_guide.md) | `handbook` | `active` | 第 1 章平时教学周 23:00 锁门与逾时登记、第 2.2 节一卡通遗失 10 秒冻结与 `JW-03` 补办指引、第 3 章章首“仅限寒暑假集中留校”前提 + 两千两百余字 3.1 节 + 3.2 节小程序晚归延时报备及 3.3～3.6 节假期配套规范 |
 | [`notice_2026_spring.md`](corpus/notice_2026_spring.md) | `term_notice` | `deprecated` | 春季跨院选课上限临时定为 **4 学分**（实验 X-1 未过滤状态时混入，实验 X-2 演示被秋季通知在线接替停用） |
 | [`notice_2026_autumn.md`](corpus/notice_2026_autumn.md) | `term_notice` | `active` | `supersedes: notice_2026_spring`；跨院选课上限调至 **6 学分**；仅按代码将 `AI-101` 等调为**专业核心课**；新增传染病居家隔离凭校医院线上证明电子备案细则 |
 | [`staff_attendance_rules.md`](corpus/staff_attendance_rules.md) | `handbook` | `active` | 仅适用于在职教职工因病请假（连续 3 天以上报人事处审批），用于检验适用对象前提过滤 |

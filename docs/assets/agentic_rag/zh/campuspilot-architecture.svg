@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1536" height="1300" viewBox="0 0 1536 1300" role="img" aria-labelledby="title desc" lang="zh-CN">
 <title id="title">知禾智能体检索系统的整体架构与三层执行边界</title>
-<desc id="desc">上方为检索基础设施层（文档状态过滤、父子层级索引、混合重排快照与四把互补工具）；中部为智能体规划与结构化证据工作区层（查询构造、并行或交替追查、EvidenceCard 去噪留桥拼装）；外围为运行程序 Harness 层（复杂度路由、去重与无增量停机、预算护栏、按需支撑核验及右侧运行诊断视图）。</desc>
+<desc id="desc">上方为检索基础设施层（文档状态过滤、父子层级索引、混合重排快照与四个互补工具）；中部为智能体规划与结构化证据工作区层（查询构造、并行或交替追查、EvidenceCard 去噪留桥拼装）；外围为运行程序 Harness 层（复杂度路由、去重与无增量停机、预算护栏、按需支撑核验及右侧运行诊断视图）。</desc>
 <defs>
 <marker id="flow-316799-18" markerUnits="userSpaceOnUse" viewBox="0 0 24 24" refX="19" refY="12" markerWidth="18" markerHeight="18" orient="auto" overflow="visible"><path d="M0 0 L24 12 L0 24 L5 12 Z" fill="#316799"/></marker>
 <marker id="flow-316799-20" markerUnits="userSpaceOnUse" viewBox="0 0 24 24" refX="19" refY="12" markerWidth="20" markerHeight="20" orient="auto" overflow="visible"><path d="M0 0 L24 12 L0 24 L5 12 Z" fill="#316799"/></marker>
