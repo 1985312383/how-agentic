@@ -9,7 +9,7 @@ python campus_pilot/app.py --open-browser
 python X-4_multihop_scratchpad/run.py --local --step 1
 ```
 
-这两条命令不需要 API 密钥或额外依赖。默认网页和各实验优先查看匹配的预录记录。当前代码不含线上模型实录。没有预录文件时，程序会明确标注「本地演示」，实际执行 SQLite 建库、BM25 检索、原文定位和工作区更新；规划、摘录选择和生成由 [demo.py](shared/demo.py) 中的教学规则演示。单步与最小循环基线直接展示候选摘录。打开网页后可选择五道标准问题，自定义问题需要实时模型。
+这两条命令不需要 API 密钥或额外依赖。默认网页与各实验以离线「本地演示」模式运行：实际执行 SQLite 建库、BM25 检索、原文定位和工作区更新，规划、摘录选择和生成由 [demo.py](shared/demo.py) 中的教学规则演示。单步与最小循环基线直接展示候选摘录。打开网页后可选择五道标准问题，自定义问题需要启用实时模型。
 
 ## 2. 使用真实语言模型
 
@@ -22,7 +22,7 @@ $env:LLM_API_KEY = "填入密钥"
 python X-5_routing_and_grounding/run.py --case jw03 --force-route single_step --run --lexical-only
 ```
 
-macOS 和 Linux 使用 `export LLM_MODEL_ID=...` 等命令。程序也接受 `LLM_MODEL`，优先采用 `LLM_MODEL_ID`。网页可以在「设置」中填写模型信息并启用实时模型，手填地址时需同时提供该服务的密钥。程序不自动读取 `.env`。实时请求会把选用的资料和问题发给指定的模型服务，可能产生费用。建议先选一题。
+macOS 和 Linux 使用 `export LLM_MODEL_ID=...` 等命令。程序也接受 `LLM_MODEL`（优先采用 `LLM_MODEL_ID`），并会自动读取仓库根目录下的 `.env` 文件（请勿将含真实密钥的 `.env` 放入 `code/` 目录或提交至仓库）。网页也可以在右上角「运行设置」中直接填写模型信息、测试连通性并启用实时模型。实时请求会把选用的资料和问题发给指定的模型服务，可能产生费用，建议先选一题体验。
 
 ## 3. 启用本地混合检索
 
@@ -50,7 +50,6 @@ python X-1_minimal_loop/run.py --case dorm --run --lexical-only --output results
 python X-1_minimal_loop/run.py --case dorm --lexical-only --bundle results/dorm-live
 ```
 
-- `--output` 需要新目录，以免覆盖原有回答。报告会包含提问、原文、公开回答和用量，分享前请检查内容。
-- `--bundle` 接受已保存的真实运行目录或 `report.json`。程序检查输入选项、题目、语料和相关代码的指纹。输入改变后须用 `--run` 重新生成，或用 `--local` 观察本地变化。
-- 若要为课程发布预录材料，在仓库根目录的 `resources/agentic_rag/<实验目录名>/recorded_cases/` 下放置 `report.json`。也可将多份记录分别命名为 `<报告中的 signature>.json`。整批记录可以按题号单独取出。知禾面板使用的目录名为 `campus_pilot`。
-- 从网页导出的 JSON 用于「导入轨迹」查看，不能作为命令行的真实运行记录。
+- `--output` 需要新目录，以免覆盖原有回答。报告会包含提问、原文、公开回答和用量（环境密钥会自动脱敏），分享前请检查内容。
+- `--bundle` 接受已保存的运行目录或 `report.json` 文件路径，直接复盘历史轨迹而不重新发起模型调用（支持配合 `--case` 查看单题）。
+- 网页右上角的「导出轨迹」可保存当前问答或三方案对照结果，「导入轨迹」也支持直接打开命令行实验输出的 `report.json` 进行可视化检视。

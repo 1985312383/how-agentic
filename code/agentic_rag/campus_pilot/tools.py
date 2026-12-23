@@ -1,4 +1,5 @@
-"""X.2 四个工具共享活动快照，外部百科只有独立的检索入口。"""
+"""X.2 四个互补检索与阅读工具：共享活动快照，严守校内规章与外部百科来源边界。"""
+from copy import deepcopy
 import json
 from math import isfinite
 import re
@@ -9,20 +10,19 @@ CAMPUS = ("handbook", "term_notice")
 
 
 class ToolError(ValueError):
-    """可由规划器修正的参数或目录定位错误。"""
+    """可由规划器观察并在下一轮修正的参数或章节定位错误。"""
 
 
 def _sources(source_type):
     if source_type is None:
         return CAMPUS
     if source_type not in CAMPUS:
-        raise ToolError("校内检索只接受 handbook 或 term_notice")
+        raise ToolError("校内检索 source_type 仅接受 handbook 或 term_notice")
     return (source_type,)
 
 
 def search_campus(kb_store, query, source_type=None, top_k=4):
-    snap = kb_store.snapshot
-    return snap.search(query, _sources(source_type), top_k)
+    return kb_store.snapshot.search(query, _sources(source_type), top_k)
 
 
 def search_wiki(kb_store, concept, top_k=4):
@@ -30,7 +30,7 @@ def search_wiki(kb_store, concept, top_k=4):
 
 
 def lookup_identifier(kb_store, code, source_type=None, top_k=4):
-    """匹配独立编号。表内返回目标行及表头，通知中保留整条适用条件。"""
+    """精确匹配独立课程代码、表格编号或文号：表内自动附带表头与附注，通知保留完整条款。"""
     snap = kb_store.snapshot
     sources = _sources(source_type)
     norm_code = normalize_hyphen_code(code).strip()
@@ -41,9 +41,7 @@ def lookup_identifier(kb_store, code, source_type=None, top_k=4):
     hits = []
     for sections in snap.sections.values():
         for sec in sections.values():
-            if sec["source_type"] not in sources:
-                continue
-            if not pattern.search(normalize_hyphen_code(sec["text"])):
+            if sec["source_type"] not in sources or not pattern.search(normalize_hyphen_code(sec["text"])):
                 continue
             hit = dict(sec, kind="identifier", prefix=f"[{sec['section_path']}]")
             table, note = table_context(sec)
@@ -54,20 +52,23 @@ def lookup_identifier(kb_store, code, source_type=None, top_k=4):
                     spans.append(prefix_span(sec, note, "table_note"))
                 for row in re.finditer(r"(?m)^\|[^\n]+\|", sec["text"]):
                     if row.start() > table.end() and pattern.search(normalize_hyphen_code(row.group())):
-                        start = sec["start"] + row.start()
-                        end = sec["start"] + row.end()
-                        matched_rows.append(dict(hit, text=row.group(), start=start, end=end,
-                            prefix="\n".join([hit["prefix"]] + [s["text"] for s in spans]),
+                        start, end = sec["start"] + row.start(), sec["start"] + row.end()
+                        matched_rows.append(dict(
+                            hit,
+                            text=row.group(),
+                            start=start,
+                            end=end,
+                            prefix="\n".join([hit["prefix"], *(s["text"] for s in spans)]),
                             prefix_spans=spans,
-                            chunk_id=f"{hit['doc_id']}:{start}-{end}"))
+                            chunk_id=f"{hit['doc_id']}:{start}-{end}",
+                        ))
             hits.extend(matched_rows or [hit])
-    # 查课程代码时先看当学期修订；查表号时先看表格行，再看引用它的流程。
     hits.sort(key=lambda h: (h["source_type"] != "term_notice", not h["text"].startswith("|")))
     return hits[:top_k]
 
 
 def read_section(kb_store, doc_id, section_id=None, outline_only=False):
-    """按目录展开，不把父章节全文及所有兄弟节点混入模型输入。"""
+    """按目录树查看文档大纲，或展开目标小节并沿父节点链自动带回上级章首适用前提。"""
     sections = kb_store.snapshot.sections.get(doc_id)
     if not sections:
         return {"error": "目标文档不存在或已停用，请重新检索现行资料"}
@@ -76,16 +77,16 @@ def read_section(kb_store, doc_id, section_id=None, outline_only=False):
         return {"error": "目标文档不在当前校内活动索引中"}
     if outline_only:
         outline = [{k: s[k] for k in ("section_id", "section_path")} for s in sections.values()]
-        return {"doc_id": doc_id, "outline": outline,
-                "hits": [dict(entry, kind="outline", start=0, end=0, text="",
-                               chunk_id=f"{doc_id}:outline", outline=outline)]}
+        return {
+            "doc_id": doc_id,
+            "outline": outline,
+            "hits": [dict(entry, kind="outline", start=0, end=0, text="", chunk_id=f"{doc_id}:outline", outline=outline)],
+        }
     sec = sections.get(str(section_id))
     if not sec:
-        return {"error": "小节不存在，请用 outline_only 查看目录"}
+        return {"error": "小节不存在，请先用 outline_only=true 查看该文档目录"}
     hits = [dict(sec)]
-    # 只沿当前分支向上读导语，跳过仅有标题的节点和文档根节点。
-    seen = {sec["section_id"], "0", None}
-    parent_id = sec["parent_id"]
+    seen, parent_id = {sec["section_id"], "0", None}, sec["parent_id"]
     while parent_id not in seen:
         seen.add(parent_id)
         parent = sections.get(parent_id)
@@ -94,72 +95,82 @@ def read_section(kb_store, doc_id, section_id=None, outline_only=False):
         if "\n" in parent["text"]:
             hits.append(dict(parent, kind="parent_guard"))
         parent_id = parent["parent_id"]
-    return {"doc_id": doc_id, "section_path": sec["section_path"], "content": sec["text"],
-            "parent_guard": "\n\n".join(h["text"] for h in hits[1:]), "hits": hits}
+    return {
+        "doc_id": doc_id,
+        "section_path": sec["section_path"],
+        "content": sec["text"],
+        "parent_guard": "\n\n".join(h["text"] for h in hits[1:]),
+        "hits": hits,
+    }
 
 
 _STRING = {"type": "string"}
 _SOURCE = {"type": "string", "enum": list(CAMPUS)}
 _LIMIT = {"type": "integer", "minimum": 1, "maximum": 10}
 _TOOLS = {
-    "search_campus": (search_campus, "查本校现行条文。先把口语改写为规范业务词，多跳题先查上位规则。",
-                      {"query": _STRING, "source_type": _SOURCE, "top_k": _LIMIT}, ["query"]),
-    "lookup_identifier": (lookup_identifier, "精确查询课程代码、表格编号或文号。code 只填完整编号。",
-                          {"code": _STRING, "source_type": _SOURCE, "top_k": _LIMIT}, ["code"]),
-    "read_section": (read_section, "用 outline_only=true 查看校内目录，或用目录中的 section_id（如 3.2）"
-                     "回读正文和上级章首前提。路径提示适用时间或对象时须核实章首说明。",
-                     {"doc_id": _STRING, "section_id": _STRING, "outline_only": {"type": "boolean"}},
-                     ["doc_id"]),
-    "search_wiki": (search_wiki, "只查通用概念及公式，不能据此补全校内规定。",
-                    {"concept": _STRING, "top_k": _LIMIT}, ["concept"]),
+    "search_campus": (
+        search_campus,
+        "检索本校现行规章与通知（词项+向量混合重排）。口语提问请先改写为规范业务词；多跳题先查上位规则。",
+        {"query": _STRING, "source_type": _SOURCE, "top_k": _LIMIT},
+        ["query"],
+    ),
+    "lookup_identifier": (
+        lookup_identifier,
+        "按精确课程代码、表格编号或文号定位（如 AI-101、CS-204、JW-03）。code 参数只填剥离修饰词后的纯编号。",
+        {"code": _STRING, "source_type": _SOURCE, "top_k": _LIMIT},
+        ["code"],
+    ),
+    "read_section": (
+        read_section,
+        "查看校内文档目录大纲（outline_only=true），或按 section_id（如 '3.2'）展开正文并自动带回上级章首适用前提 parent_guard。",
+        {"doc_id": _STRING, "section_id": _STRING, "outline_only": {"type": "boolean"}},
+        ["doc_id"],
+    ),
+    "search_wiki": (
+        search_wiki,
+        "检索通用学科概念与计算公式百科（如学分绩点加权公式）。严禁将其中的示例数值当作本校规章依据。",
+        {"concept": _STRING, "top_k": _LIMIT},
+        ["concept"],
+    ),
 }
 
 
 def validate_arguments(name, args):
-    """按工具自己的参数声明校验。可选项的 null 相当于省略，未知字段仍须拒绝。"""
     if not isinstance(name, str) or name not in _TOOLS or not isinstance(args, dict):
-        raise ToolError("无效的检索工具或参数")
+        raise ToolError("无效的检索工具或参数对象")
     _, _, properties, required = _TOOLS[name]
     if args.keys() - properties.keys():
-        raise ToolError(f"{name} 包含未知字段，可用参数为 {', '.join(properties)}")
+        raise ToolError(f"{name} 含未知参数，仅支持 {', '.join(properties)}")
     clean = {k: v for k, v in args.items() if v is not None}
     for key in required:
         if key not in clean:
             raise ToolError(f"{name} 缺少必填参数 {key}")
-    for key, value in clean.items():
-        spec = properties[key]
-        kind = spec["type"]
+    for key, val in clean.items():
+        spec, kind = properties[key], properties[key]["type"]
         if kind == "string":
-            if not isinstance(value, str) or not value.strip() or len(value) > 512:
-                raise ToolError(f"{key} 需要 1～512 字符的文本")
+            if not isinstance(val, str) or not val.strip() or len(val) > 512:
+                raise ToolError(f"{key} 须为 1～512 字符的非空字符串")
         elif kind == "boolean":
-            if type(value) is not bool:
-                raise ToolError(f"{key} 需要布尔值")
+            if type(val) is not bool:
+                raise ToolError(f"{key} 须为布尔值")
         elif kind in ("integer", "number"):
-            # Python 的 bool 是 int 的子类，不能把 true 当成 1 分。
-            if type(value) is not int and not (kind == "number" and type(value) is float and isfinite(value)):
-                raise ToolError(f"{key} 需要整数" if kind == "integer" else f"{key} 需要有限数值")
-            if "minimum" in spec and value < spec["minimum"]:
-                raise ToolError(f"{key} 不得小于 {spec['minimum']}")
-            if "maximum" in spec and value > spec["maximum"]:
-                raise ToolError(f"{key} 不得大于 {spec['maximum']}")
-        else:
-            raise ToolError(f"{key} 不支持参数类型 {kind}")
-        if "enum" in spec and value not in spec["enum"]:
-            raise ToolError(f"{key} 必须取以下值之一 {spec['enum']}")
+            if type(val) is not int and not (kind == "number" and type(val) is float and isfinite(val)):
+                raise ToolError(f"{key} 须为{'整数' if kind == 'integer' else '有限数值'}")
+            if ("minimum" in spec and val < spec["minimum"]) or ("maximum" in spec and val > spec["maximum"]):
+                raise ToolError(f"{key} 超出允许范围 [{spec.get('minimum')}, {spec.get('maximum')}]")
+        if "enum" in spec and val not in spec["enum"]:
+            raise ToolError(f"{key} 仅允许取值 {spec['enum']}")
     if name == "read_section":
         if clean.get("outline_only"):
             clean.pop("section_id", None)
         elif "section_id" not in clean:
-            raise ToolError("请提供 section_id，或用 outline_only=true 查看目录")
+            raise ToolError("请提供 section_id，或设置 outline_only=true 先查看文档目录")
     return clean
 
 
 def fingerprint(call):
-    """规划器与回退建议共用同一组去重规则。"""
     name = call["name"]
-    args = {k: " ".join(v.casefold().split()) if isinstance(v, str) else v
-            for k, v in call["arguments"].items() if v is not None}
+    args = {k: " ".join(v.casefold().split()) if isinstance(v, str) else v for k, v in call["arguments"].items() if v is not None}
     if name in ("search_campus", "search_wiki", "lookup_identifier"):
         args.setdefault("top_k", 4)
     if name == "lookup_identifier" and isinstance(args.get("code"), str):
@@ -173,17 +184,28 @@ class Tools:
     def __init__(self, store):
         self.store = store
 
-    def schemas(self):
-        return [{"type": "function", "function": {
-            "name": name, "description": description,
-            "parameters": {"type": "object", "properties": properties,
-                           "required": required, "additionalProperties": False}
-        }} for name, (_, description, properties, required) in _TOOLS.items()]
+    def schemas(self, only=None):
+        items = [(k, v) for k, v in _TOOLS.items() if only is None or k in only]
+        return [
+            {
+                "type": "function",
+                "function": {
+                    "name": name,
+                    "description": desc,
+                    "parameters": {
+                        "type": "object",
+                        "properties": deepcopy(props),
+                        "required": list(req),
+                        "additionalProperties": False,
+                    },
+                },
+            }
+            for name, (_, desc, props, req) in items
+        ]
 
     def call(self, name, args):
-        args = validate_arguments(name, args)
-        function = _TOOLS[name][0]
-        result = function(self.store, **args)
+        clean = validate_arguments(name, args)
+        result = _TOOLS[name][0](self.store, **clean)
         if name == "read_section":
             if "error" in result:
                 raise ToolError(result["error"])

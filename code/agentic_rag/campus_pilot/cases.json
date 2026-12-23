@@ -17,17 +17,17 @@
     "id": "ai101", "title": "期末因病缓考",
     "question": "本学期《人工智能导论》期末发烧去不了考场，提前多久申请、找谁审批？",
     "gold_cards": [
-      {"doc": "academic_handbook", "section": "4.3", "from": "2. **专业核心课", "to": "两级核准后方可生效。", "label": "缓考时限及两级审批"},
+      {"doc": "academic_handbook", "section": "4.3", "from": "2. **专业核心课", "to": "两级核准后方可生效。", "core_from": "48 小时", "core_to": "教学副院长审批", "label": "缓考时限及两级审批"},
       {"doc": "academic_handbook", "section": "5", "from": "| AI-101 |", "to": "人工智能导论", "role": "bridge_fact", "label": "课名与代码"},
-      {"doc": "notice_2026_autumn", "section": "2", "from": "经校本科教学", "to": "AI-101", "role": "amendment", "label": "当学期课程类别"},
-      {"doc": "notice_2026_autumn", "section": "3", "from": "为便利秋冬季", "to": "纸质归档联即可。", "role": "amendment", "label": "隔离期间线上备案"}
+      {"doc": "notice_2026_autumn", "section": "2", "from": "经校本科教学", "to": "AI-101", "core_from": "专业核心课", "core_to": "AI-101", "role": "amendment", "label": "当学期课程类别"},
+      {"doc": "notice_2026_autumn", "section": "3", "from": "为便利秋冬季", "to": "纸质归档联即可。", "core_from": "线上电子诊断证明", "core_to": "线上电子备案", "role": "amendment", "label": "隔离期间线上备案"}
     ]
   },
   {
     "id": "gpa", "title": "学分加权与校内折算",
     "question": "学分绩点如何按学分加权计算？在本校考 85 分折算多少绩点？",
     "gold_cards": [
-      {"doc": "wiki_concepts", "section": "1", "from": "平均学分绩点", "to": "C_i}$$", "label": "通用加权公式"},
+      {"doc": "wiki_concepts", "section": "1", "from": "平均学分绩点", "to": "C_i}$$", "core_from": "\\text{GPA}", "core_to": "C_i", "label": "通用加权公式"},
       {"doc": "academic_handbook", "section": "4.4", "from": "| 85～89", "to": "4.5", "label": "本校五分制折算"}
     ]
   },
@@ -36,7 +36,7 @@
     "question": "缓考考了 90 分记多少分？还能不能参评国家奖学金？",
     "open_gaps": ["国家奖学金参评资格"],
     "gold_cards": [
-      {"doc": "academic_handbook", "section": "4.4", "from": "| 90～100", "to": "缓考按卷面实得成绩记载", "label": "缓考成绩记载"}
+      {"doc": "academic_handbook", "section": "4.4", "from": "| 90～100", "to": "缓考按卷面实得成绩记载", "core_from": "90～100", "core_to": "缓考按卷面实得成绩记载", "label": "缓考成绩记载"}
     ]
   }
 ]

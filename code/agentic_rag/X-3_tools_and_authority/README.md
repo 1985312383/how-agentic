@@ -1,6 +1,6 @@
 # 实验 X-3　按手头线索选工具与守住来源边界
 
-对应正文 X.2.3～X.2.4。在本目录执行 `python run.py` 对比三组提问，或只看一道。默认优先读取匹配的预录结果，`--local` 用本地词项检索和教学规则重新演示，`--run` 才会调用[配置的模型](../MATERIALS.md)。
+对应正文 X.2.3～X.2.4。在本目录执行 `python run.py` 对比三组提问，或只看一道。默认用本地词项检索和教学规则离线演示，`--run` 才会调用[配置的模型](../MATERIALS.md)。
 
 ```powershell
 python run.py --case card --local
