@@ -34,7 +34,7 @@ python -m venv .venv
 .venv/Scripts/python.exe campus_pilot/inspector.py compare --case ai101 --mode full --run
 ```
 
-macOS 和 Linux 将 `.venv/Scripts/python.exe` 替换为 `.venv/bin/python`。CPU 模型与第 4 章相同，首次加载时若未找到缓存会联网下载权重。
+macOS 和 Linux 将 `.venv/Scripts/python.exe` 替换为 `.venv/bin/python`。两个本地轻量检索模型均可在 CPU 上直接运行，首次加载时若本地未找到缓存会自动联网下载锁定版本的权重：
 
 - **中文向量嵌入模型**：`BAAI/bge-small-zh-v1.5`（锁定提交 `7999e1d3359715c523056ef9478215996d62a620`）
 - **多语种交叉编码重排模型**：`cross-encoder/mmarco-mMiniLMv2-L12-H384-v1`（锁定提交 `1427fd652930e4ba29e8149678df786c240d8825`）
