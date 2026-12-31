@@ -40,7 +40,7 @@ python campus_pilot/app.py --open-browser
 建议按以下节奏体验各实验：
 
 - **X-1 与 X-2**：先跑 X-1 核对最小循环在四道日常考务与宿管题中取得了哪些材料，再通过 X-2 观察底层活动索引原子切换与目录树 `parent_guard` 回读如何先解决掉旧规混入和父章前提丢失。
-- **X-3 与 X-4**：X-3 聚焦单轮及跨源的工具选择与职责边界；X-4 先在固定三轮检出片段上做无模型波动的输入对照（`messages` 原样累加 vs `EvidenceCard` 工作区），再放开规划器比较条件 A/B/C 下并行与串行的调用账单。
+- **X-3 与 X-4**：X-3 聚焦单轮及跨源的工具选择与职责边界；X-4 先在固定三轮检出片段上做无模型波动的输入对照（`messages` 原样累加 vs `EvidenceCard` 工作区），再放开规划器比较条件 A/B/C 下并行与串行的调用开销。
 - **X-5**：同时检验“往快处省”（复杂度三级路由与 `state` 继承升级）和“往稳处收”（连续两轮 `changed_cards == 0` 停机与高风险按需核验），重点观察升级时重置 `stagnant_steps = 0` 的容错效果。
 
 ## 在同一道题上换一个条件
@@ -84,7 +84,7 @@ code/agentic_rag/
 ├── X-2_status_and_hierarchy/       实验 X-2：在线停用春季通知快照同步 + 晚归题路径前缀与 read_section
 ├── X-3_tools_and_authority/        实验 X-3：单一搜索 vs 四工具+查询改写（JW-03 / GPA 3.3 vs 4.5 / 双现行冲突）
 ├── X-4_multihop_scratchpad/        实验 X-4：固定三轮片段测 messages vs 卡片；条件 A/B/C 测并行 vs 串行
-├── X-5_routing_and_grounding/      实验 X-5：路由状态继承升级账单 + 字面核验误杀 87 分 vs 高风险按需核验
+├── X-5_routing_and_grounding/      实验 X-5：路由状态继承升级开销 + 字面核验误判 87 分 vs 高风险按需核验
 ├── X-6_capability_extension/       实验 X-6：设计引导 OPEN_DESIGN.md + 表 X-5 五类回归体检入口
 ├── shared/                         实验场景、模型调用、离线演示与轨迹复盘
 ├── EVALUATION.md                   五类核心回归体检题集、四级排障漏斗与标准证据重放说明
